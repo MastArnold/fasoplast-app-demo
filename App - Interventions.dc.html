@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=add,add_a_photo,arrow_back,arrow_forward,bar_chart,block,build,calendar_view_week,call,call_merge,chat,check,chevron_left,chevron_right,cleaning_services,close,cloud_done,cloud_off,content_copy,dashboard,delete,done_all,drag_indicator,edit_note,event,expand_more,fact_check,filter_list,grid_view,groups,history,inbox,keyboard_double_arrow_left,keyboard_double_arrow_right,language,layers,local_fire_department,local_shipping,location_on,lock,logout,map,more_horiz,no_photography,north_west,notifications,open_in_full,pause,person,person_add,photo_camera,play_arrow,recycling,remove,repeat,replay,scale,schedule,search,send,settings,sms,swap_horiz,timer,today,trending_down,trending_up,tune,undo,view_timeline,visibility,visibility_off,warning&amp;display=block">
+<style>
+body{margin:0;background:#fbfcf7;color:#1d2b20;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#2f5a3c;text-decoration:none}
+a:hover{color:#b85a32}
+input,select,button,textarea{font:inherit;color:inherit}
+input::placeholder,textarea::placeholder{color:#7a877c}
+</style>
+</helmet>
+<div data-screen-label="Interventions" style="display:flex; flex-direction:column; gap:18px; padding-top:28px; font-family:'Hanken Grotesk',system-ui,sans-serif; color:#1d2b20">
+
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px">
+    <span style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:500">
+      <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; flex:none; color:#2f5a3c">location_on</span>{{ scopeLabel }}
+    </span>
+    <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ openNew }}" style="display:flex; align-items:center; gap:8px; height:38px; padding:0 16px 0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px; font-weight:500; white-space:nowrap" style-hover="border-color:#1d2b20">
+        <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">add</span>Intervention sans signalement
+      </button>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ readOnly }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:12px; background:#eef1e6; font-size:13px; color:#34453a">
+      <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; flex:none; color:#2f5a3c">visibility</span>
+      Lecture seule : votre rôle permet de consulter le planning, pas de le modifier.
+    </div>
+  </sc-if>
+
+  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px">
+    <div role="tablist" aria-label="Affichage" style="display:flex; padding:3px; border:1px solid rgba(29,43,32,0.16); border-radius:999px; background:#fff">
+      <sc-for list="{{ views }}" as="v" hint-placeholder-count="2">
+        <button onClick="{{ v.pick }}" role="tab" style="display:flex; align-items:center; gap:6px; height:32px; padding:0 14px 0 10px; border:0; border-radius:999px; background:{{ v.bg }}; color:{{ v.fg }}; cursor:pointer; font-size:13px; font-weight:500; white-space:nowrap">
+          <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">{{ v.i }}</span>{{ v.l }}
+        </button>
+      </sc-for>
+    </div>
+    <div style="display:flex; align-items:center; gap:4px">
+      <button onClick="{{ prev }}" title="Précédent" style="width:38px; height:38px; border:1px solid rgba(29,43,32,0.16); border-radius:50%; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center" style-hover="border-color:#1d2b20"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">chevron_left</span></button>
+      <span style="min-width:210px; padding:0 8px; text-align:center; font-family:'Newsreader',serif; font-size:20px; white-space:nowrap">{{ rangeLabel }}</span>
+      <button onClick="{{ next }}" title="Suivant" style="width:38px; height:38px; border:1px solid rgba(29,43,32,0.16); border-radius:50%; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center" style-hover="border-color:#1d2b20"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">chevron_right</span></button>
+      <button onClick="{{ goToday }}" style="height:38px; padding:0 14px; border:1px solid {{ todayBd }}; border-radius:999px; background:#fff; color:{{ todayFg }}; cursor:pointer; font-size:13px; white-space:nowrap">Aujourd'hui</button>
+    </div>
+    <div style="margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:8px">
+      <label style="position:relative; display:flex; align-items:center; width:200px">
+        <span style="position:absolute; left:12px; font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; width:18px; overflow:hidden; color:#5d6b60; pointer-events:none">search</span>
+        <input value="{{ q }}" onChange="{{ onQ }}" placeholder="Code, lieu, équipe" style="width:100%; height:38px; padding:0 14px 0 38px; border:1px solid rgba(29,43,32,0.16); border-radius:999px; background:#fff; font-size:13px; outline:none">
+      </label>
+      <label style="position:relative; display:flex; align-items:center">
+        <select value="{{ fSt }}" onChange="{{ onSt }}" aria-label="Statut" style="appearance:none; -webkit-appearance:none; height:38px; padding:0 32px 0 14px; border:1px solid {{ stBd }}; border-radius:999px; background:{{ stBg }}; font-size:13px; cursor:pointer; outline:none">
+          <sc-for list="{{ stOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+        </select>
+        <span style="position:absolute; right:10px; font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; width:18px; overflow:hidden; color:#5d6b60; pointer-events:none">expand_more</span>
+      </label>
+      <button onClick="{{ toggleLate }}" style="display:flex; align-items:center; gap:6px; height:38px; padding:0 14px; border:1px solid {{ lateBd }}; border-radius:999px; background:{{ lateBg }}; color:{{ lateFg }}; cursor:pointer; font-size:13px; white-space:nowrap">
+        <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">schedule</span>En retard
+      </button>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px; font-size:13px; color:#34453a">
+    <span>{{ summary }}</span>
+    <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:#5d6b60">
+      <span style="display:flex; align-items:center; gap:6px"><span style="width:8px; height:8px; border-radius:50%; background:#7d6216; display:block"></span>Planifiée</span>
+      <span style="display:flex; align-items:center; gap:6px"><span style="width:8px; height:8px; border-radius:50%; background:#c08a1e; display:block"></span>En cours</span>
+      <span style="display:flex; align-items:center; gap:6px"><span style="width:8px; height:8px; border-radius:50%; background:#2f5a3c; display:block"></span>Terminée</span>
+      <span style="display:flex; align-items:center; gap:6px"><span style="width:8px; height:8px; border-radius:50%; background:#b85a32; display:block"></span>Empêchée</span>
+    </div>
+  </div>
+
+  <sc-if value="{{ showTray }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="À planifier" style="display:flex; flex-direction:column; gap:10px; padding:16px 18px; border:1px solid rgba(29,43,32,0.12); border-radius:16px; background:#f2f5ea">
+      <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px">
+        <span style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">À planifier · {{ trayN }}</span>
+        <span style="font-size:13px; color:#5d6b60">{{ trayHint }}</span>
+      </div>
+      <sc-if value="{{ trayEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size:13px; color:#5d6b60">Aucun signalement vérifié en attente d'équipe.</div>
+      </sc-if>
+      <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px">
+        <sc-for list="{{ tray }}" as="k" hint-placeholder-count="5">
+          <div draggable="{{ k.drag }}" onDragStart="{{ k.ds }}" onDragEnd="{{ k.de }}" onClick="{{ k.open }}" role="button" tabIndex="0" style="flex:none; width:220px; display:flex; flex-direction:column; gap:4px; padding:10px 12px; border:1px solid rgba(29,43,32,0.14); border-radius:12px; background:#fff; cursor:{{ k.cur }}; opacity:{{ k.op }}" style-hover="border-color:#1d2b20">
+            <div style="display:flex; align-items:center; gap:6px">
+              <span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden; color:#9aa59b; opacity:{{ k.gripOp }}">drag_indicator</span>
+              <span style="font-size:13px; font-weight:600">{{ k.code }}</span>
+              <sc-if value="{{ k.urgent }}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto; padding:1px 8px; border-radius:999px; background:#b85a32; color:#fbfcf7; font-size:11px; font-weight:500">Urgent</span></sc-if>
+            </div>
+            <div style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ k.ty }}</div>
+            <div style="font-size:12px; color:#5d6b60; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ k.place }}</div>
+            <div style="font-size:12px; color:{{ k.slaC }}; font-weight:{{ k.slaW }}">{{ k.sla }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isWeek }}" hint-placeholder-val="{{ true }}">
+    <div data-screen-label="Planning semaine" style="overflow-x:auto; border:1px solid rgba(29,43,32,0.12); border-radius:16px; background:#fff">
+      <div style="min-width:960px">
+        <div style="display:grid; grid-template-columns:184px repeat(7,minmax(0,1fr)); border-bottom:1px solid rgba(29,43,32,0.1); background:#fbfcf7">
+          <div style="padding:12px 16px; align-self:end; font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7a877c">Équipe</div>
+          <sc-for list="{{ wDays }}" as="d" hint-placeholder-count="7">
+            <div style="padding:10px 10px 8px; border-left:1px solid rgba(29,43,32,0.08); background:{{ d.bg }}">
+              <div style="font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:{{ d.fg2 }}; font-weight:{{ d.fw }}">{{ d.dl }}</div>
+              <div style="display:flex; align-items:baseline; gap:6px">
+                <span style="font-family:'Newsreader',serif; font-size:24px; line-height:1.15; color:{{ d.fg }}">{{ d.n }}</span>
+                <span style="font-size:11px; color:#7a877c">{{ d.sub }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <sc-for list="{{ wRows }}" as="row" hint-placeholder-count="4">
+          <div style="display:grid; grid-template-columns:184px repeat(7,minmax(0,1fr)); border-bottom:1px solid rgba(29,43,32,0.08)">
+            <div style="padding:14px 16px; display:flex; flex-direction:column; gap:3px">
+              <span style="font-size:14px; font-weight:600; line-height:1.3">{{ row.n }}</span>
+              <span style="font-size:12px; color:#5d6b60">{{ row.zone }}</span>
+              <span style="font-size:12px; color:#5d6b60; font-variant-numeric:tabular-nums">{{ row.tel }}</span>
+            </div>
+            <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="7">
+              <div onDragOver="{{ c.dov }}" onDrop="{{ c.drop }}" style="min-height:128px; padding:8px; border-left:1px solid rgba(29,43,32,0.08); background:{{ c.bg }}; box-shadow:{{ c.ring }}; display:flex; flex-direction:column; gap:6px">
+                <sc-if value="{{ c.work }}" hint-placeholder-val="{{ true }}">
+                  <div title="{{ c.loadT }}" style="display:flex; align-items:center; gap:6px; height:14px">
+                    <div style="flex:1; height:4px; border-radius:999px; background:#e6ecd6; overflow:hidden"><div style="width:{{ c.barW }}; height:100%; border-radius:999px; background:{{ c.barC }}"></div></div>
+                    <span style="font-size:10px; color:{{ c.loadC }}; font-variant-numeric:tabular-nums; white-space:nowrap">{{ c.loadL }}</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ c.rest }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px; color:#9aa59b">Repos</span></sc-if>
+                <sc-for list="{{ c.cards }}" as="k" hint-placeholder-count="1">
+                  <div draggable="{{ k.drag }}" onDragStart="{{ k.ds }}" onDragEnd="{{ k.de }}" onClick="{{ k.open }}" role="button" tabIndex="0" title="{{ k.tip }}" style="display:flex; flex-direction:column; gap:2px; padding:6px 8px; border:1px solid {{ k.bd }}; border-radius:8px; background:{{ k.bg }}; cursor:{{ k.cur }}; opacity:{{ k.op }}; font-size:12px; line-height:1.3" style-hover="border-color:#1d2b20">
+                    <div style="display:flex; align-items:center; gap:5px; min-width:0">
+                      <span style="width:7px; height:7px; border-radius:50%; background:{{ k.dot }}; flex:none; display:block"></span>
+                      <span style="font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap">{{ k.time }}</span>
+                      <span style="color:#5d6b60; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ k.code }}</span>
+                      <sc-if value="{{ k.flag }}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto; flex:none; font-family:'Material Symbols Outlined'; font-size:14px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:14px; overflow:hidden; color:{{ k.flagC }}">{{ k.flagI }}</span></sc-if>
+                    </div>
+                    <div style="color:{{ k.fg }}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ k.ty }} · S{{ k.s }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDay }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Agenda du jour" style="overflow-x:auto; border:1px solid rgba(29,43,32,0.12); border-radius:16px; background:#fff">
+      <div style="min-width:960px">
+        <div style="display:grid; grid-template-columns:184px minmax(0,1fr); border-bottom:1px solid rgba(29,43,32,0.1); background:#fbfcf7">
+          <div style="padding:12px 16px; font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#7a877c">Équipe</div>
+          <div style="position:relative; height:40px; margin:0 12px">
+            <sc-for list="{{ hours }}" as="h" hint-placeholder-count="12">
+              <span style="position:absolute; left:{{ h.left }}; top:13px; transform:translateX(-50%); font-size:11px; color:#7a877c; font-variant-numeric:tabular-nums; white-space:nowrap">{{ h.l }}</span>
+            </sc-for>
+            <sc-if value="{{ showNow }}" hint-placeholder-val="{{ false }}">
+              <span style="position:absolute; left:{{ nowLeft }}; top:9px; transform:translateX(-50%); padding:2px 7px; border-radius:999px; background:#b85a32; color:#fbfcf7; font-size:11px; font-weight:600; white-space:nowrap">{{ nowL }}</span>
+            </sc-if>
+          </div>
+        </div>
+        <sc-for list="{{ dRows }}" as="row" hint-placeholder-count="4">
+          <div style="display:grid; grid-template-columns:184px minmax(0,1fr); border-bottom:1px solid rgba(29,43,32,0.08)">
+            <div style="padding:12px 16px; display:flex; flex-direction:column; gap:4px">
+              <span style="font-size:14px; font-weight:600; line-height:1.3">{{ row.n }}</span>
+              <span style="font-size:12px; color:#5d6b60">{{ row.zone }}</span>
+              <div title="{{ row.loadT }}" style="display:flex; align-items:center; gap:6px; margin-top:4px">
+                <div style="flex:1; height:4px; border-radius:999px; background:#e6ecd6; overflow:hidden"><div style="width:{{ row.barW }}; height:100%; border-radius:999px; background:{{ row.barC }}"></div></div>
+                <span style="font-size:11px; color:{{ row.loadC }}; font-variant-numeric:tabular-nums; white-space:nowrap">{{ row.loadL }}</span>
+              </div>
+            </div>
+            <div style="padding:0 12px; background:{{ row.bg }}; box-shadow:{{ row.ring }}">
+              <div onDragOver="{{ row.dov }}" onDrop="{{ row.drop }}" style="position:relative; height:{{ row.h }}; background-image:linear-gradient(to right, rgba(29,43,32,0.08) 1px, transparent 1px); background-size:calc(100% / 12) 100%">
+                <sc-if value="{{ showNow }}" hint-placeholder-val="{{ false }}"><div style="position:absolute; top:0; bottom:0; left:{{ nowLeft }}; width:2px; margin-left:-1px; background:#b85a32; opacity:0.7"></div></sc-if>
+                <sc-for list="{{ row.blocks }}" as="k" hint-placeholder-count="2">
+                  <div draggable="{{ k.drag }}" onDragStart="{{ k.ds }}" onDragEnd="{{ k.de }}" onClick="{{ k.open }}" role="button" tabIndex="0" title="{{ k.tip }}" style="position:absolute; left:{{ k.left }}; width:{{ k.width }}; top:{{ k.top }}; height:36px; min-width:26px; padding:0 8px; display:flex; align-items:center; gap:6px; border:1px solid {{ k.bd }}; border-radius:8px; background:{{ k.bg }}; cursor:{{ k.cur }}; opacity:{{ k.op }}; font-size:12px; overflow:hidden; white-space:nowrap" style-hover="border-color:#1d2b20">
+                    <span style="width:7px; height:7px; border-radius:50%; background:{{ k.dot }}; flex:none; display:block"></span>
+                    <span style="font-weight:600; font-variant-numeric:tabular-nums">{{ k.time }}</span>
+                    <span style="color:#5d6b60">{{ k.code }}</span>
+                    <span style="color:{{ k.fg }}; overflow:hidden; text-overflow:ellipsis">{{ k.ty }} · S{{ k.s }}</span>
+                    <sc-if value="{{ k.flag }}" hint-placeholder-val="{{ false }}"><span style="flex:none; font-family:'Material Symbols Outlined'; font-size:14px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:14px; overflow:hidden; color:{{ k.flagC }}">{{ k.flagI }}</span></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeDetail }}" style="position:fixed; inset:0; z-index:72; background:rgba(29,43,32,0.42); display:flex; align-items:center; justify-content:center; padding:24px">
+      <div onClick="{{ stop }}" role="dialog" aria-label="{{ d.code }}" data-screen-label="Fiche intervention" style="width:980px; max-width:100%; max-height:100%; display:flex; flex-direction:column; background:#fbfcf7; border-radius:20px; overflow:hidden; box-shadow:0 30px 80px -20px rgba(29,43,32,0.45)">
+        <div style="flex:none; padding:22px 28px 18px; background:#fff; border-bottom:1px solid rgba(29,43,32,0.1); display:flex; align-items:flex-start; justify-content:space-between; gap:16px">
+          <div style="min-width:0">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px">
+              <span style="font-family:'Newsreader',serif; font-size:32px; line-height:1; letter-spacing:-0.01em">{{ d.code }}</span>
+              <span style="padding:3px 10px; border-radius:999px; border:1px solid {{ d.stBd }}; background:{{ d.stBg }}; color:{{ d.stFg }}; font-size:12px; font-weight:500">{{ d.stL }}</span>
+              <sc-if value="{{ d.urgent }}" hint-placeholder-val="{{ false }}"><span style="padding:3px 10px; border-radius:999px; background:#b85a32; color:#fbfcf7; font-size:12px; font-weight:500">Urgent</span></sc-if>
+              <span style="padding:3px 10px; border-radius:999px; background:#eef1e6; color:{{ d.slaC }}; font-size:12px; font-weight:500">{{ d.sla }}</span>
+            </div>
+            <div style="margin-top:8px; font-size:18px; font-weight:500">{{ d.title }}</div>
+            <div style="margin-top:3px; font-size:13px; color:#5d6b60">{{ d.sub }}</div>
+          </div>
+          <button onClick="{{ closeDetail }}" title="Fermer (Échap)" style="flex:none; width:40px; height:40px; border:1px solid rgba(29,43,32,0.16); border-radius:50%; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">close</span></button>
+        </div>
+
+        <div style="flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 28px; background:#fff; border-bottom:1px solid rgba(29,43,32,0.1)">
+          <div style="flex:1 1 260px; display:flex; align-items:center; gap:8px; font-size:13px; color:#34453a">
+            <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; flex:none; color:{{ d.nextC }}">{{ d.nextI }}</span><span style="text-wrap:pretty">{{ d.next }}</span>
+          </div>
+          <sc-for list="{{ d.actions }}" as="a" hint-placeholder-count="2">
+            <button onClick="{{ a.run }}" title="{{ a.tip }}" style="display:flex; align-items:center; gap:7px; height:40px; padding:0 16px 0 12px; border:1px solid {{ a.bd }}; border-radius:999px; background:{{ a.bg }}; color:{{ a.fg }}; cursor:pointer; font-size:13px; font-weight:500; white-space:nowrap">
+              <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">{{ a.i }}</span>{{ a.l }}
+            </button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ pPlan }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:none; padding:18px 28px 20px; background:#f2f5ea; border-bottom:1px solid rgba(29,43,32,0.1); display:flex; flex-direction:column; gap:14px">
+            <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">{{ pf.title }}</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px">
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Équipe
+                <select value="{{ pf.team }}" onChange="{{ pf.onTeam }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+                  <sc-for list="{{ teamOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Date
+                <input type="date" value="{{ pf.date }}" onChange="{{ pf.onDate }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+              </label>
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Heure
+                <select value="{{ pf.time }}" onChange="{{ pf.onTime }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+                  <sc-for list="{{ timeOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Durée
+                <select value="{{ pf.dur }}" onChange="{{ pf.onDur }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+                  <sc-for list="{{ durOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Matériel
+                <select value="{{ pf.mat }}" onChange="{{ pf.onMat }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+                  <sc-for list="{{ matOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+            </div>
+            <input value="{{ pf.note }}" onChange="{{ pf.onNote }}" placeholder="Consigne pour l'équipe (accès, contact sur place…)" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; outline:none">
+            <sc-if value="{{ pf.warn }}" hint-placeholder-val="{{ false }}"><div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#7d6216"><span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">warning</span>{{ pf.warnT }}</div></sc-if>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px">
+              <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; opacity:{{ pf.notifyOp }}"><input type="checkbox" checked="{{ pf.notify }}" disabled="{{ pf.notifyOff }}" onChange="{{ pf.onNotify }}" style="width:16px; height:16px; accent-color:#2f5a3c">{{ pf.notifyL }}</label>
+              <div style="margin-left:auto; display:flex; gap:8px">
+                <button onClick="{{ closePanel }}" style="height:40px; padding:0 16px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px">Annuler</button>
+                <button onClick="{{ pf.confirm }}" style="height:40px; padding:0 18px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; cursor:pointer; font-size:13px; font-weight:500" style-hover="background:#2f5a3c">{{ pf.cta }}</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ pClose }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:none; padding:18px 28px 20px; background:#f2f5ea; border-bottom:1px solid rgba(29,43,32,0.1); display:flex; flex-wrap:wrap; gap:16px 20px; align-items:flex-start">
+            <div style="flex:none; width:150px">
+              <sc-if value="{{ cf.hasPhoto }}" hint-placeholder-val="{{ false }}">
+                <div style="position:relative; aspect-ratio:4/3; border-radius:12px; overflow:hidden; background:#e6ecd6">
+                  <img src="{{ cf.photo }}" alt="Photo après intervention" style="width:100%; height:100%; object-fit:cover; display:block">
+                  <button onClick="{{ cf.remove }}" aria-label="Retirer" style="position:absolute; top:6px; right:6px; width:26px; height:26px; border:0; border-radius:50%; background:rgba(29,43,32,0.8); color:#fbfcf7; cursor:pointer; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:15px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:15px; overflow:hidden">close</span></button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ cf.noPhoto }}" hint-placeholder-val="{{ true }}">
+                <label style="aspect-ratio:4/3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:1px dashed rgba(29,43,32,0.35); border-radius:12px; background:#fff; cursor:pointer; font-size:12px; color:#5d6b60; text-align:center">
+                  <input type="file" accept="image/*" capture="environment" onChange="{{ cf.onPhoto }}" style="display:none">
+                  <span style="font-family:'Material Symbols Outlined'; font-size:22px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:22px; overflow:hidden">add_a_photo</span>Photo après *
+                </label>
+              </sc-if>
+            </div>
+            <div style="flex:1 1 320px; display:flex; flex-direction:column; gap:10px">
+              <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">Clôturer avec photo</div>
+              <input value="{{ cf.note }}" onChange="{{ cf.onNote }}" placeholder="Commentaire (volume ramassé, remarques)" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; outline:none">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px">
+                <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; opacity:{{ cf.notifyOp }}"><input type="checkbox" checked="{{ cf.notify }}" disabled="{{ cf.notifyOff }}" onChange="{{ cf.onNotify }}" style="width:16px; height:16px; accent-color:#2f5a3c">{{ cf.notifyL }}</label>
+                <div style="margin-left:auto; display:flex; gap:8px">
+                  <button onClick="{{ closePanel }}" style="height:40px; padding:0 16px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px">Annuler</button>
+                  <button onClick="{{ cf.confirm }}" title="{{ cf.hint }}" style="height:40px; padding:0 18px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; cursor:pointer; font-size:13px; font-weight:500; opacity:{{ cf.op }}">Clôturer l'intervention</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ pBlock }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:none; padding:18px 28px 20px; background:#f7ece5; border-bottom:1px solid rgba(29,43,32,0.1); display:flex; flex-direction:column; gap:12px">
+            <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">Signaler un empêchement</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px">
+              <sc-for list="{{ bf.motifs }}" as="m" hint-placeholder-count="5">
+                <button onClick="{{ m.pick }}" style="height:36px; padding:0 14px; border:1px solid {{ m.bd }}; border-radius:999px; background:{{ m.bg }}; color:{{ m.fg }}; cursor:pointer; font-size:13px; white-space:nowrap">{{ m.l }}</button>
+              </sc-for>
+            </div>
+            <div style="display:grid; grid-template-columns:minmax(0,2fr) minmax(160px,1fr); gap:10px">
+              <input value="{{ bf.note }}" onChange="{{ bf.onNote }}" placeholder="Précision (ex. tricycle au garage jusqu'à jeudi)" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; outline:none">
+              <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#5d6b60; white-space:nowrap">Reporter au
+                <input type="date" value="{{ bf.date }}" onChange="{{ bf.onDate }}" style="flex:1; min-width:0; height:42px; padding:0 10px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+              </label>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px">
+              <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; opacity:{{ bf.notifyOp }}"><input type="checkbox" checked="{{ bf.notify }}" disabled="{{ bf.notifyOff }}" onChange="{{ bf.onNotify }}" style="width:16px; height:16px; accent-color:#2f5a3c">{{ bf.notifyL }}</label>
+              <div style="margin-left:auto; display:flex; gap:8px">
+                <button onClick="{{ closePanel }}" style="height:40px; padding:0 16px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px">Annuler</button>
+                <button onClick="{{ bf.confirm }}" style="height:40px; padding:0 18px; border:0; border-radius:999px; background:#a14a26; color:#fbfcf7; cursor:pointer; font-size:13px; font-weight:500; opacity:{{ bf.op }}">Enregistrer l'empêchement</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="flex:1; min-height:0; overflow-y:auto; padding:22px 28px 28px; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:28px; align-items:start">
+          <div style="display:flex; flex-direction:column; gap:22px">
+            <sc-if value="{{ d.hasBlk }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; gap:10px; padding:12px 14px; border-radius:12px; background:#f7ece5; color:#a14a26; font-size:13px">
+                <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; flex:none">build</span>
+                <div style="display:flex; flex-direction:column; gap:2px"><strong style="font-weight:600">{{ d.blkM }}</strong><span style="color:#34453a">{{ d.blkSub }}</span></div>
+              </div>
+            </sc-if>
+            <dl style="margin:0; display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px 16px; font-size:14px">
+              <sc-for list="{{ d.facts }}" as="f" hint-placeholder-count="7">
+                <dt style="color:#5d6b60; font-size:13px">{{ f.k }}</dt>
+                <dd style="margin:0; display:flex; flex-direction:column; gap:2px"><span>{{ f.v }}</span><sc-if value="{{ f.sub }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px; color:#5d6b60">{{ f.sub }}</span></sc-if></dd>
+              </sc-for>
+            </dl>
+            <sc-if value="{{ d.rep }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ d.openRep }}" style="align-self:flex-start; display:flex; align-items:center; gap:8px; height:38px; padding:0 14px 0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px" style-hover="border-color:#1d2b20">
+                <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; color:#2f5a3c">inbox</span>Voir le signalement {{ d.code }}
+              </button>
+            </sc-if>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">Photos</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px">
+                <sc-for list="{{ d.photos }}" as="p" hint-placeholder-count="2">
+                  <div style="display:flex; flex-direction:column; gap:6px">
+                    <sc-if value="{{ p.src }}" hint-placeholder-val="{{ false }}"><img src="{{ p.src }}" alt="{{ p.l }}" style="width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; display:block"></sc-if>
+                    <sc-if value="{{ p.empty }}" hint-placeholder-val="{{ true }}">
+                      <div style="aspect-ratio:4/3; border-radius:12px; border:1px solid rgba(29,43,32,0.1); background:repeating-linear-gradient(135deg, #eef1e6 0 8px, #f6f8f0 8px 16px); display:flex; align-items:center; justify-content:center; padding:8px; text-align:center; font-family:ui-monospace,monospace; font-size:11px; color:#7a877c">{{ p.ph }}</div>
+                    </sc-if>
+                    <span style="font-size:12px; color:#5d6b60">{{ p.l }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">Historique</div>
+            <ol style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column">
+              <sc-for list="{{ d.history }}" as="h" hint-placeholder-count="4">
+                <li style="display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; padding:10px 0; border-bottom:1px solid rgba(29,43,32,0.07)">
+                  <span style="width:32px; height:32px; border-radius:50%; background:{{ h.bg }}; color:#2f5a3c; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden">{{ h.i }}</span></span>
+                  <span style="display:flex; flex-direction:column; gap:2px; font-size:13px; line-height:1.45">
+                    <span><strong style="font-weight:600">{{ h.who }}</strong> {{ h.what }}</span>
+                    <span style="font-size:11px; color:#7a877c">{{ h.when }}</span>
+                  </span>
+                </li>
+              </sc-for>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ nfOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeNew }}" style="position:fixed; inset:0; z-index:74; background:rgba(29,43,32,0.42); display:flex; align-items:center; justify-content:center; padding:24px">
+      <div onClick="{{ stop }}" role="dialog" aria-label="Nouvelle intervention" data-screen-label="Nouvelle intervention" style="width:640px; max-width:100%; max-height:100%; overflow-y:auto; display:flex; flex-direction:column; gap:18px; padding:26px 28px; background:#fbfcf7; border-radius:20px; box-shadow:0 30px 80px -20px rgba(29,43,32,0.45)">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px">
+          <div>
+            <div style="font-family:'Newsreader',serif; font-size:28px; line-height:1.1">Intervention sans signalement</div>
+            <div style="margin-top:6px; font-size:13px; color:#5d6b60">Curage, nettoyage de marché ou ramassage préventif décidé par la mairie.</div>
+          </div>
+          <button onClick="{{ closeNew }}" title="Fermer" style="flex:none; width:40px; height:40px; border:1px solid rgba(29,43,32,0.16); border-radius:50%; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">close</span></button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <span style="font-size:12px; color:{{ nf.tyC }}">Type d'intervention *</span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px">
+            <sc-for list="{{ nf.types }}" as="t" hint-placeholder-count="5">
+              <button onClick="{{ t.pick }}" style="height:36px; padding:0 14px; border:1px solid {{ t.bd }}; border-radius:999px; background:{{ t.bg }}; color:{{ t.fg }}; cursor:pointer; font-size:13px; white-space:nowrap">{{ t.l }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px">
+          <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:{{ nf.sC }}">Secteur *
+            <select value="{{ nf.s }}" onChange="{{ nf.onSec }}" style="height:42px; padding:0 12px; border:1px solid {{ nf.sBd }}; border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+              <sc-for list="{{ secOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+            </select>
+          </label>
+          <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Lieu
+            <input value="{{ nf.pl }}" onChange="{{ nf.onPl }}" placeholder="ex. caniveau de l'avenue" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; outline:none">
+          </label>
+          <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Équipe
+            <select value="{{ nf.team }}" onChange="{{ nf.onTeam }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+              <sc-for list="{{ teamOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+            </select>
+          </label>
+          <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Date
+            <input type="date" value="{{ nf.date }}" onChange="{{ nf.onDate }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+          </label>
+          <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Heure
+            <select value="{{ nf.time }}" onChange="{{ nf.onTime }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+              <sc-for list="{{ timeOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+            </select>
+          </label>
+          <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Durée
+            <select value="{{ nf.dur }}" onChange="{{ nf.onDur }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+              <sc-for list="{{ durOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+            </select>
+          </label>
+          <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Matériel
+            <select value="{{ nf.mat }}" onChange="{{ nf.onMat }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+              <sc-for list="{{ matOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+            </select>
+          </label>
+          <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Consigne
+            <input value="{{ nf.note }}" onChange="{{ nf.onNote }}" placeholder="Accès, contact sur place…" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; outline:none">
+          </label>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px">
+          <button onClick="{{ closeNew }}" style="height:42px; padding:0 18px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:14px">Annuler</button>
+          <button onClick="{{ nf.submit }}" style="height:42px; padding:0 20px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; cursor:pointer; font-size:14px; font-weight:500" style-hover="background:#2f5a3c">Programmer l'intervention</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:90; display:flex; align-items:center; gap:14px; max-width:calc(100vw - 32px); padding:12px 12px 12px 18px; border-radius:14px; background:#1d2b20; color:#fbfcf7; font-size:14px; box-shadow:0 18px 50px -12px rgba(29,43,32,0.5)">
+      <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; color:#c9d3b8; flex:none">check</span>
+      <span>{{ toastT }}</span>
+      <sc-if value="{{ toastHasA }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toastA }}" style="height:32px; padding:0 12px; border:0; border-radius:999px; background:#e6ecd6; color:#1d2b20; cursor:pointer; font-size:13px; font-weight:500; white-space:nowrap">{{ toastAL }}</button></sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:1200},&quot;role&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Administrateur&quot;,&quot;Superviseur&quot;,&quot;Agent de vérification&quot;],&quot;default&quot;:&quot;Administrateur&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;perimeter&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;all&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;go&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(page: string) =&gt; void&quot;},&quot;openReq&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;{ c: string, n: number }&quot;},&quot;openReport&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(code: string) =&gt; void&quot;}}">
+const FPD = window.FP_DATA || (() => { try { const x = new XMLHttpRequest(); x.open("GET", encodeURI("./App - Donnees.js"), false); x.send(); (0, eval)(x.responseText); } catch (e) {} return window.FP_DATA; })();
+const { TEAMS, ZONES, teamOf, TYPES, CH, STEPS, NOW, H, MO, DY, hm, fDay, fShort, rel, norm, rng, hash, BASE } = FPD;
+const LS_IN = "fasoplast-inbox", LS_IV = "fasoplast-iv", LS_UI = "fasoplast-interv-ui";
+const AGENTS = [["Adama OUÉDRAOGO", "Rasmané KIENDRÉBÉOGO", "Bintou SANOU"], ["Moussa DEMBÉLÉ", "Alizèta OUATTARA", "Yacouba BARRO"], ["Souleymane KONATÉ", "Mamadou TRAORÉ", "Habibou SAWADOGO"], ["Issa ZERBO", "Rokia DIALLO", "Lassina SOMÉ"]];
+const MAT = ["Charrette", "Tricycle", "Camion benne"];
+const QTYS = ["Petit (un ou deux sacs)", "Moyen (une brouette)", "Grand (un camion)"];
+const DURS = [0.5, 1, 2];
+const IVT = ["Curage de caniveau", "Nettoyage de marché", "Ramassage préventif", "Vidage de bac", "Autre"];
+const BLK = ["Tricycle ou camion en panne", "Accès impossible", "Pluie ou inondation", "Équipe incomplète", "Autre motif"];
+const CAP = 8, H0 = 6, H1 = 18, DAY = 864e5;
+const d0 = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const hOf = ts => { const d = new Date(ts); return d.getHours() + d.getMinutes() / 60; };
+const fh = h => { const x = Math.floor(h + 1e-6), m = Math.round((h - x) * 60); return x + " h " + String(m).padStart(2, "0"); };
+const fdur = h => h < 1 ? Math.round(h * 60) + " min" : Math.floor(h) + " h" + (h % 1 ? " " + String(Math.round(h % 1 * 60)).padStart(2, "0") : "");
+const fgap = h => h < 1 ? Math.max(1, Math.round(h * 60)) + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " j";
+const ymd = ts => { const d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const fromYmd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).getTime(); };
+const hhmm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const dLong = ts => { const d = new Date(ts); return DY[d.getDay()] + " " + d.getDate() + " " + MO[d.getMonth()]; };
+const TODAY = d0(NOW), NOWH = hOf(NOW);
+const WEEK0 = TODAY - ((new Date(NOW).getDay() + 6) % 7) * DAY;
+const SEEDS = [
+  { id: "IV-030", t: 2, s: 30, pl: "abords du lycée", team: 3, day: -1, h: 7, dur: 2, mat: 1, st: "done" },
+  { id: "IV-031", t: 3, s: 25, pl: "marché de Colma", team: 2, day: 0, h: 15, dur: 1, mat: 2, st: "plan" },
+  { id: "IV-032", t: 0, s: 5, pl: "avenue de la Nation", team: 0, day: 2, h: 7, dur: 3, mat: 1, st: "plan", note: "Curage avant la remise en eau du caniveau." },
+  { id: "IV-033", t: 1, s: 14, pl: "marché du secteur", team: 1, day: 4, h: 6.5, dur: 3, mat: 2, st: "plan" }
+];
+// [label, bg, border, dot, fg]
+const SV = {
+  todo: ["À planifier", "#fff", "rgba(29,43,32,0.18)", "#9aa59b", "#34453a"],
+  plan: ["Planifiée", "#fff", "rgba(125,98,22,0.4)", "#7d6216", "#34453a"],
+  run: ["En cours", "#f5efdc", "rgba(192,138,30,0.45)", "#c08a1e", "#34453a"],
+  done: ["Terminée", "#eef1e6", "rgba(47,90,60,0.12)", "#2f5a3c", "#5d6b60"],
+  blk: ["Empêchée", "#f7ece5", "rgba(161,74,38,0.4)", "#b85a32", "#34453a"]
+};
+const readLS = k => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
+const P = (bg, fg, bd) => ({ bg, fg, bd });
+const PRIMARY = P("#1d2b20", "#fbfcf7", "#1d2b20"), SECOND = P("#fff", "#1d2b20", "rgba(29,43,32,0.18)"), DANGER = P("#fff", "#a14a26", "rgba(161,74,38,0.35)");
+const TIMES = []; for (let h = 6; h < 18; h += 0.5) TIMES.push({ v: String(Math.floor(h)).padStart(2, "0") + ":" + (h % 1 ? "30" : "00"), l: fh(h) });
+const DUR_OPTS = [0.5, 1, 1.5, 2, 3, 4].map(v => ({ v: String(v), l: fdur(v) }));
+const tsOf = (date, time) => { const [h, m] = time.split(":").map(Number); return fromYmd(date) + (h + m / 60) * H; };
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const ui = readLS(LS_UI);
+    this.state = { inb: readLS(LS_IN), ivs: readLS(LS_IV), view: ui.view || "week", off: 0, dOff: 0, q: "", fSt: "", fLate: false, dragId: null, over: null, detail: null, panel: null, pf: null, cf: null, bf: null, nf: null, after: {}, toast: null };
+    this.stop = e => e.stopPropagation();
+  }
+  componentDidMount() {
+    this.onKey = e => {
+      if (e.key !== "Escape") return;
+      const s = this.state;
+      if (s.panel) this.setState({ panel: null }); else if (s.detail) this.setState({ detail: null }); else if (s.nf) this.setState({ nf: null });
+    };
+    window.addEventListener("keydown", this.onKey);
+    this.checkReq();
+  }
+  componentDidUpdate() { this.checkReq(); }
+  componentWillUnmount() { window.removeEventListener("keydown", this.onKey); clearTimeout(this.tt); }
+  checkReq() {
+    const orq = this.props.openReq;
+    if (orq && orq.n && window.__fpOpenSeen !== orq.n) {
+      window.__fpOpenSeen = orq.n;
+      const it = this.items().find(x => x.id === orq.c);
+      if (it) { this.openDetail(it.id); if (it.start) this.setState({ off: Math.floor((d0(it.start) - WEEK0) / (7 * DAY)), dOff: Math.round((d0(it.start) - TODAY) / DAY) }); }
+    }
+  }
+  saveUI(p) { try { localStorage.setItem(LS_UI, JSON.stringify({ ...readLS(LS_UI), ...p })); } catch (e) {} }
+  toast(t, aL, a) {
+    const id = Date.now(); clearTimeout(this.tt);
+    this.setState({ toast: { t, aL, a, id } });
+    this.tt = setTimeout(() => this.setState(s => s.toast && s.toast.id === id ? { toast: null } : null), 5000);
+  }
+
+  items() {
+    const s = this.state, inb = s.inb || {}, ovI = inb.ov || {}, out = [];
+    const MAP = { "Vérifié": "todo", "Affecté": "plan", "En cours": "run", "Traité": "done" };
+    [...(inb.created || []), ...BASE].forEach(b => {
+      const o = ovI[b.c] || {}, r = { ...b, ...o }, st = MAP[r.st];
+      if (!st || (st !== "todo" && r.team == null)) return;
+      const q = rng(hash(r.c + "/iv")), recv = b.at || NOW - b.age * H, qty = r.qty == null ? 1 : r.qty;
+      let dur = r.ivDur || DURS[qty], start = null;
+      if (st === "plan") start = r.iv || null;
+      if (st === "run") start = r.startAt || TODAY + Math.max(6.5, Math.round((NOWH - 0.6 - q() * 2.6) * 2) / 2) * H;
+      if (st === "done") {
+        let end = r.doneAt || recv + (r.td || 2) * H; const hh = hOf(end);
+        if (!r.doneAt && (hh < 7 || hh > 17.5)) { end = d0(end) + (13 + Math.floor(q() * 8) / 2) * H; if (end > NOW) end -= DAY; }
+        if (r.startAt && r.startAt < end) { start = r.startAt; dur = Math.max(0.5, (end - start) / H); } else start = end - dur * H;
+      }
+      const team = st === "todo" ? null : r.team, matI = r.ivMat == null ? qty : r.ivMat;
+      out.push({ id: r.c, rep: true, ty: TYPES[r.ty], s: r.s, pl: r.pl, team, sug: teamOf(r.s), agent: team == null ? "" : r.agent || AGENTS[team][Math.abs(hash(r.c)) % 3], start, dur, matI, qtyL: QTYS[qty], st, blk: st === "done" ? null : r.blk || null, urgent: !!r.urgent, recv, due: recv + (r.urgent ? 24 : 72) * H, ph: r.ph || 0, anon: !!r.anon || !r.tel, tel: r.tel, name: r.name, ch: r.ch, note: r.brief || "", closeNote: r.closeNote || "", ev: o.ev || [], b, bst: b.st });
+    });
+    const iv = s.ivs || {}, ovV = iv.ov || {};
+    [...SEEDS.map(x => ({ ...x, start: TODAY + x.day * DAY + x.h * H, createdAt: TODAY + (x.day - 3) * DAY + 9.5 * H, by: "Awa SANOU" })), ...(iv.created || [])].forEach(b => {
+      const o = ovV[b.id] || {}, r = { ...b, ...o };
+      out.push({ id: r.id, rep: false, ty: IVT[r.t], s: r.s, pl: r.pl, team: r.team, sug: r.team, agent: r.agent || AGENTS[r.team][Math.abs(hash(r.id)) % 3], start: r.start, dur: r.dur, matI: r.mat, qtyL: "", st: r.st, blk: r.st === "done" ? null : r.blk || null, urgent: false, recv: r.createdAt, due: null, ph: 0, anon: true, note: r.note || "", closeNote: r.closeNote || "", ev: o.ev || [], b, by: r.by || "Vous" });
+    });
+    return out;
+  }
+  key(it) { return it.blk ? "blk" : it.st; }
+  late(it) { return !!it.due && it.st !== "done" && (NOW > it.due || (!!it.start && it.start + it.dur * H > it.due)); }
+  sla(it) {
+    if (!it.due) return { l: it.st === "done" ? "Programmée, sans échéance" : "Programmée par la mairie", c: "#5d6b60", w: 400 };
+    if (it.st === "done") { const end = it.start + it.dur * H; return end <= it.due ? { l: "Dans les délais", c: "#2f5a3c", w: 500 } : { l: "Hors délai · +" + fgap((end - it.due) / H), c: "#a14a26", w: 500 }; }
+    if (NOW > it.due) return { l: "Retard · " + fgap((NOW - it.due) / H), c: "#a14a26", w: 600 };
+    if (it.start && it.start + it.dur * H > it.due) return { l: "Prévue après l'échéance", c: "#7d6216", w: 600 };
+    const rem = (it.due - NOW) / H;
+    return { l: "Échéance dans " + fgap(rem), c: rem < 12 ? "#7d6216" : "#34453a", w: rem < 12 ? 600 : 400 };
+  }
+
+  write(k, fn) { const cur = readLS(k); fn(cur); try { localStorage.setItem(k, JSON.stringify(cur)); } catch (e) {} this.setState({ [k === LS_IN ? "inb" : "ivs"]: cur }); }
+  upd(it, p, ev, msg) {
+    const k = it.rep ? LS_IN : LS_IV; let prev;
+    this.write(k, cur => {
+      const ov = cur.ov = cur.ov || {}, o = ov[it.id] || {}, n = { ...o, ...p }; prev = ov[it.id];
+      if (ev) n.ev = [...(o.ev || []), { at: Date.now(), what: ev[0], i: ev[1] }];
+      if (msg) n.msgs = [...(o.msgs || []), { at: Date.now(), ch: "SMS", t: msg }];
+      ov[it.id] = n;
+    });
+    return () => this.write(k, cur => { const ov = cur.ov = cur.ov || {}; if (prev === undefined) delete ov[it.id]; else ov[it.id] = prev; });
+  }
+  doPlan(it, f) {
+    const first = it.st === "todo", T = TEAMS[f.team];
+    const p = it.rep ? { st: "Affecté", team: f.team, iv: f.ts, ivDur: f.dur, ivMat: f.matI, blk: null, agent: null } : { st: "plan", team: f.team, start: f.ts, dur: f.dur, mat: f.matI, blk: null, agent: null };
+    if (f.note) p[it.rep ? "brief" : "note"] = f.note;
+    const what = (first ? "a planifié l'intervention avec " : "a replanifié l'intervention : ") + T.n + ", " + fDay(f.ts) + (f.note ? ". Consigne : " + f.note : "");
+    const msg = f.notify && it.rep && !it.anon ? "FasoPlast : une équipe (" + T.n + ") interviendra " + fShort(f.ts) + " pour votre signalement " + it.id + "." : null;
+    const undo = this.upd(it, p, [what, "event"], msg);
+    this.setState({ panel: null });
+    this.toast(it.id + " · " + fShort(f.ts) + ", " + T.n, "Annuler", undo);
+  }
+  doStart(it) {
+    const undo = this.upd(it, it.rep ? { st: "En cours", startAt: NOW, blk: null } : { st: "run", start: NOW, blk: null }, ["a marqué l'intervention en cours", "play_arrow"]);
+    this.toast(it.id + " en cours", "Annuler", undo);
+  }
+  doClose(it, f) {
+    const startTs = it.start && it.start < NOW ? it.start : NOW - it.dur * H;
+    const p = it.rep ? { st: "Traité", td: Math.max(0.1, (NOW - it.recv) / H), doneAt: NOW, startAt: startTs, closeNote: f.note, blk: null } : { st: "done", start: startTs, dur: Math.max(0.5, (NOW - startTs) / H), closeNote: f.note, blk: null };
+    const msg = f.notify && it.rep && !it.anon ? "FasoPlast : le problème signalé (" + it.id + ") a été traité. Merci pour votre signalement." : null;
+    this.upd(it, p, ["a clôturé l'intervention avec photo" + (f.note ? " : " + f.note : ""), "photo_camera"], msg);
+    this.setState(s => ({ panel: null, after: { ...s.after, [it.id]: f.photo } }));
+    this.toast(it.id + " clôturée" + (msg ? ", citoyen informé" : ""));
+  }
+  doBlock(it, f) {
+    const p = { blk: { m: f.m, note: f.note, at: Date.now() } };
+    let moved = null;
+    if (f.date && it.start && f.date !== ymd(it.start)) { moved = fromYmd(f.date) + hOf(it.start) * H; p[it.rep ? "iv" : "start"] = moved; }
+    const msg = f.notify && it.rep && !it.anon ? "FasoPlast : l'intervention prévue pour votre signalement " + it.id + " est reportée" + (moved ? " au " + dLong(moved) : "") + ". Motif : " + f.m.toLowerCase() + "." : null;
+    this.upd(it, p, ["a signalé un empêchement : " + f.m + (f.note ? " (" + f.note + ")" : "") + (moved ? ", reportée au " + dLong(moved) : ""), "build"], msg);
+    this.setState({ panel: null }); this.toast(it.id + " : empêchement enregistré");
+  }
+  unblock(it) { this.upd(it, { blk: null }, ["a levé l'empêchement", "check"]); this.toast(it.id + " : empêchement levé"); }
+  remind(it, ch) {
+    const T = TEAMS[it.team];
+    if (ch === "sms") { this.upd(it, {}, ["a relancé " + T.n + " par SMS", "sms"]); this.toast("SMS de relance envoyé à " + T.n); }
+    else { this.upd(it, {}, ["a appelé " + T.n + " (" + T.tel + ")", "call"]); this.toast("Appel vers " + T.n + " · " + T.tel); }
+  }
+  freeSlot(team, day, dur, id) {
+    let h = day === TODAY ? Math.max(7, Math.ceil(NOWH * 2) / 2) : 7;
+    this.items().forEach(x => { if (x.id !== id && x.team === team && x.start && d0(x.start) === day) h = Math.max(h, hOf(x.start) + x.dur); });
+    h = Math.ceil(h * 2) / 2;
+    return h + dur > 17.5 ? 7 : h;
+  }
+  drop(id, team, day, hour) {
+    const it = this.items().find(x => x.id === id);
+    if (!it || !(it.st === "todo" || it.st === "plan")) return;
+    const h = hour != null ? hour : it.start ? hOf(it.start) : this.freeSlot(team, day, it.dur, id);
+    const ts = day + h * H;
+    if (it.team === team && it.start === ts) return;
+    this.doPlan(it, { team, ts, dur: it.dur, matI: it.matI, note: "", notify: false });
+  }
+  openDetail(id, panel) {
+    const it = this.items().find(x => x.id === id); if (!it) return;
+    const base = it.start || (TODAY + DAY + 7 * H);
+    this.setState({
+      detail: id, panel: panel || null,
+      pf: { team: String(it.team != null ? it.team : it.sug), date: ymd(base), time: hhmm(base), dur: String(it.dur), mat: String(it.matI), note: "", notify: it.rep && !it.anon },
+      cf: { photo: null, note: "", notify: it.rep && !it.anon },
+      bf: { m: null, note: "", date: it.start ? ymd(it.start) : "", notify: it.rep && !it.anon }
+    });
+  }
+  readFile(e, cb) { const fl = e.target.files && e.target.files[0]; if (!fl) return; const rd = new FileReader(); rd.onload = () => cb(rd.result); rd.readAsDataURL(fl); e.target.value = ""; }
+  submitNew() {
+    const f = this.state.nf, err = {};
+    if (f.t == null) err.t = 1; if (!f.s) err.s = 1;
+    if (Object.keys(err).length) { this.setState({ nf: { ...f, err } }); return; }
+    const created = (this.state.ivs.created || []);
+    const used = new Set([...SEEDS.map(x => x.id), ...created.map(x => x.id)]); let n = 34; while (used.has("IV-0" + n)) n++;
+    const id = "IV-0" + n, start = tsOf(f.date, f.time);
+    const rec = { id, t: f.t, s: +f.s, pl: f.pl.trim() || IVT[f.t].toLowerCase(), team: +f.team, start, dur: +f.dur, mat: +f.mat, st: "plan", note: f.note.trim(), createdAt: Date.now(), by: "Vous" };
+    this.write(LS_IV, cur => { cur.created = [rec, ...(cur.created || [])]; });
+    this.setState({ nf: null }); this.toast(id + " programmée " + fShort(start), "Ouvrir", () => this.openDetail(id));
+  }
+
+  cardV(it, agent) {
+    const k = this.key(it), v = SV[k], late = this.late(it), drag = !agent && (it.st === "todo" || it.st === "plan"), sla = this.sla(it);
+    const flagI = it.blk ? "build" : late ? "schedule" : it.urgent && it.st !== "done" ? "warning" : "";
+    const T = it.team != null ? TEAMS[it.team].n : "";
+    return {
+      id: it.id, code: it.id, ty: it.ty, s: it.s, time: it.start ? fh(hOf(it.start)) : "", bg: v[1], bd: v[2], dot: v[3], fg: v[4],
+      flag: !!flagI, flagI, flagC: it.blk || late || it.urgent ? "#a14a26" : "#5d6b60",
+      tip: it.id + " · " + it.ty + " · Secteur " + it.s + ", " + it.pl + (T ? " · " + T : "") + " · " + v[0] + (it.due ? " · " + sla.l : ""),
+      drag, cur: drag ? "grab" : "pointer", op: this.state.dragId === it.id ? 0.35 : 1,
+      ds: e => { if (!drag) { e.preventDefault(); return; } this.dragId = it.id; try { e.dataTransfer.setData("text/plain", it.id); e.dataTransfer.effectAllowed = "move"; } catch (x) {} setTimeout(() => this.setState({ dragId: it.id }), 0); },
+      de: () => { this.dragId = null; this.setState({ dragId: null, over: null }); },
+      open: () => this.openDetail(it.id)
+    };
+  }
+  load(list) {
+    const h = list.reduce((a, x) => a + x.dur, 0), over = h > CAP;
+    return { loadL: fdur(h || 0).replace(" min", " min") + " / " + CAP + " h", loadT: "Charge : " + (h ? fdur(h) : "0 h") + " sur " + CAP + " h de travail", barW: Math.min(100, h / CAP * 100) + "%", barC: over ? "#b85a32" : h > CAP * 0.75 ? "#c08a1e" : "#2f5a3c", loadC: over ? "#a14a26" : "#7a877c" };
+  }
+  dropZone(key, team, day, hourFn) {
+    if (day < TODAY || this.isAgent()) return { dov: null, drop: null, ring: "none" };
+    return {
+      ring: this.state.over === key ? "inset 0 0 0 2px #2f5a3c" : "none",
+      dov: e => { if (!this.dragId) return; e.preventDefault(); if (this.state.over !== key) this.setState({ over: key }); },
+      drop: e => { e.preventDefault(); const id = this.dragId; if (!id) return; const h = hourFn ? hourFn(e) : null; this.dragId = null; this.setState({ dragId: null, over: null }); this.drop(id, team, day, h); }
+    };
+  }
+  isAgent() { return (this.props.role || "Administrateur") === "Agent de vérification"; }
+
+  renderVals() {
+    const s = this.state, agent = this.isAgent();
+    const per = this.props.perimeter || "all";
+    let inScope = () => true, scopeLabel = "Toute la commune · 4 équipes", teams = [0, 1, 2, 3];
+    if (per in ZONES) { const t = TEAMS[ZONES[per]]; inScope = x => x >= t.a && x <= t.b; scopeLabel = "Secteurs " + t.a + " à " + t.b + " · " + t.n; teams = [ZONES[per]]; }
+    else if (/^s\d+$/.test(per)) { const n = +per.slice(1); inScope = x => x === n; scopeLabel = "Secteur " + n + " · " + TEAMS[teamOf(n)].n; teams = [teamOf(n)]; }
+    const all = this.items(), scoped = all.filter(it => inScope(it.s) || (it.team != null && teams.includes(it.team) && teams.length === 1));
+    const qn = norm(s.q.trim());
+    const vis = scoped.filter(it => (!s.fSt || this.key(it) === s.fSt) && (!s.fLate || this.late(it)) && (!qn || norm(it.id + " " + it.ty + " secteur " + it.s + " " + it.pl + " " + (it.team != null ? TEAMS[it.team].n : "") + " " + it.agent).includes(qn)));
+    const isWeek = s.view === "week";
+
+    const days = Array.from({ length: 7 }, (_, i) => WEEK0 + (s.off * 7 + i) * DAY);
+    const dDay = TODAY + s.dOff * DAY;
+    const r0 = isWeek ? days[0] : dDay, r1 = isWeek ? days[6] + DAY : dDay + DAY;
+    const inR = scoped.filter(it => it.start && it.start >= r0 && it.start < r1);
+    const cnt = { run: inR.filter(x => x.st === "run").length, done: inR.filter(x => x.st === "done").length, blk: inR.filter(x => x.blk).length, late: inR.filter(x => this.late(x)).length };
+    const pl = (n, a, b) => n + " " + (n > 1 ? b : a);
+    const summary = [pl(inR.length, "intervention", "interventions") + (isWeek ? " cette semaine-là" : " ce jour"), cnt.run && cnt.run + " en cours", cnt.done && pl(cnt.done, "terminée", "terminées"), cnt.late && cnt.late + " en retard", cnt.blk && pl(cnt.blk, "empêchée", "empêchées")].filter(Boolean).join(" · ");
+    const s0 = new Date(days[0]), s6 = new Date(days[6]);
+    const rangeLabel = isWeek ? (s0.getMonth() === s6.getMonth() ? "Du " + s0.getDate() + " au " + s6.getDate() + " " + MO[s6.getMonth()] : "Du " + s0.getDate() + " " + MO[s0.getMonth()] + " au " + s6.getDate() + " " + MO[s6.getMonth()]) : dLong(dDay).replace(/^./, c => c.toUpperCase());
+    const atToday = isWeek ? s.off === 0 : s.dOff === 0;
+
+    const tray = vis.filter(it => it.st === "todo").sort((a, b) => a.due - b.due).map(it => {
+      const c = this.cardV(it, agent), sla = this.sla(it);
+      return { ...c, urgent: it.urgent, place: "Secteur " + it.s + " · " + it.pl, sla: sla.l, slaC: sla.c, slaW: sla.w, gripOp: c.drag ? 1 : 0 };
+    });
+
+    const byStart = (a, b) => a.start - b.start;
+    const wDays = days.map((d, i) => {
+      const td = d === TODAY, n = inR.filter(x => d0(x.start) === d).length;
+      return { dl: DY[new Date(d).getDay()].slice(0, 3) + ".", n: new Date(d).getDate(), sub: i === 6 ? "repos" : n ? pl(n, "interv.", "interv.") : "", bg: td ? "#e6ecd6" : "transparent", fg: td ? "#1d2b20" : d < TODAY ? "#7a877c" : "#1d2b20", fg2: td ? "#2f5a3c" : "#7a877c", fw: td ? 600 : 400 };
+    });
+    const wRows = teams.map(ti => {
+      const T = TEAMS[ti];
+      return { n: T.n, zone: "Secteurs " + T.a + " à " + T.b, tel: "Tél. " + T.tel, cells: days.map((d, i) => {
+        const allD = scoped.filter(x => x.team === ti && x.start && d0(x.start) === d), its = vis.filter(x => x.team === ti && x.start && d0(x.start) === d).sort(byStart);
+        const rest = i === 6, z = rest ? { dov: null, drop: null, ring: "none" } : this.dropZone("w" + ti + ":" + d, ti, d, null);
+        return { ...z, ...this.load(allD), rest, work: !rest, bg: rest ? "repeating-linear-gradient(135deg, #f4f6ee 0 6px, #fbfcf7 6px 12px)" : d === TODAY ? "#f6f8ef" : d < TODAY ? "#fcfcf9" : "#fff", cards: its.map(it => this.cardV(it, agent)) };
+      }) };
+    });
+
+    const span = H1 - H0;
+    const dRows = teams.map(ti => {
+      const T = TEAMS[ti], allD = scoped.filter(x => x.team === ti && x.start && d0(x.start) === dDay), its = vis.filter(x => x.team === ti && x.start && d0(x.start) === dDay).sort(byStart);
+      const lanes = [];
+      const blocks = its.map(it => {
+        const a = Math.max(H0, Math.min(H1 - 0.5, hOf(it.start))), b = Math.min(H1, a + it.dur);
+        let lane = lanes.findIndex(e => e <= a + 1e-6); if (lane < 0) { lane = lanes.length; lanes.push(b); } else lanes[lane] = b;
+        const c = this.cardV(it, agent);
+        return { ...c, time: fh(hOf(it.start)), left: ((a - H0) / span * 100) + "%", width: "calc(" + ((b - a) / span * 100) + "% - 3px)", top: (10 + lane * 42) + "px" };
+      });
+      const z = this.dropZone("d" + ti, ti, dDay, e => { const r = e.currentTarget.getBoundingClientRect(), it = all.find(x => x.id === this.dragId), dur = it ? it.dur : 1; let h = H0 + (e.clientX - r.left) / r.width * span; h = Math.round(h * 2) / 2; return Math.max(H0, Math.min(H1 - dur, h)); });
+      return { ...z, ...this.load(allD), n: T.n, zone: "Secteurs " + T.a + " à " + T.b, h: (20 + Math.max(1, lanes.length) * 42) + "px", bg: dDay < TODAY ? "#fcfcf9" : "#fff", blocks };
+    });
+    const hours = Array.from({ length: span }, (_, i) => ({ l: (H0 + i) + " h", left: (i / span * 100) + "%" })).slice(1);
+    const showNow = !isWeek && dDay === TODAY;
+
+    const teamOpts = [0, 1, 2, 3].map(i => ({ v: String(i), l: TEAMS[i].n }));
+    const matOpts = MAT.map((m, i) => ({ v: String(i), l: m }));
+    const secOpts = [{ v: "", l: "Choisir…" }, ...Array.from({ length: 33 }, (_, i) => i + 1).filter(inScope).map(n => ({ v: String(n), l: "Secteur " + n }))];
+
+    let det = { dOpen: false, d: {}, pPlan: false, pClose: false, pBlock: false, pf: {}, cf: {}, bf: {} };
+    const dit = s.detail && all.find(x => x.id === s.detail);
+    if (dit) det = this.detailVals(dit, agent);
+
+    let nfV = { nfOpen: false, nf: {} };
+    if (s.nf) {
+      const f = s.nf, er = f.err || {}, up = p => this.setState(st => ({ nf: { ...st.nf, ...p } }));
+      nfV = { nfOpen: true, nf: {
+        types: IVT.map((l, i) => { const on = f.t === i; return { l, bg: on ? "#1d2b20" : "#fff", fg: on ? "#fbfcf7" : "#1d2b20", bd: on ? "#1d2b20" : "rgba(29,43,32,0.18)", pick: () => up({ t: i, err: { ...er, t: 0 } }) }; }),
+        tyC: er.t ? "#a14a26" : "#5d6b60", sC: er.s ? "#a14a26" : "#5d6b60", sBd: er.s ? "#a14a26" : "rgba(29,43,32,0.18)",
+        s: f.s, onSec: e => { const v = e.target.value; up({ s: v, team: v ? String(teamOf(+v)) : f.team, err: { ...er, s: 0 } }); },
+        pl: f.pl, onPl: e => up({ pl: e.target.value }), team: f.team, onTeam: e => up({ team: e.target.value }),
+        date: f.date, onDate: e => up({ date: e.target.value }), time: f.time, onTime: e => up({ time: e.target.value }),
+        dur: f.dur, onDur: e => up({ dur: e.target.value }), mat: f.mat, onMat: e => up({ mat: e.target.value }),
+        note: f.note, onNote: e => up({ note: e.target.value }), submit: () => this.submitNew()
+      } };
+    }
+
+    return {
+      scopeLabel, canEdit: !agent, readOnly: agent,
+      views: [["week", "Semaine", "calendar_view_week"], ["day", "Jour", "view_timeline"]].map(([k, l, i]) => ({ l, i, bg: s.view === k ? "#1d2b20" : "transparent", fg: s.view === k ? "#fbfcf7" : "#34453a", pick: () => { this.setState({ view: k }); this.saveUI({ view: k }); } })),
+      prev: () => this.setState(isWeek ? { off: s.off - 1 } : { dOff: s.dOff - 1 }), next: () => this.setState(isWeek ? { off: s.off + 1 } : { dOff: s.dOff + 1 }),
+      goToday: () => this.setState({ off: 0, dOff: 0 }), todayBd: atToday ? "rgba(29,43,32,0.16)" : "#1d2b20", todayFg: atToday ? "#7a877c" : "#1d2b20",
+      rangeLabel, summary,
+      q: s.q, onQ: e => this.setState({ q: e.target.value }),
+      fSt: s.fSt, onSt: e => this.setState({ fSt: e.target.value }), stBd: s.fSt ? "#1d2b20" : "rgba(29,43,32,0.16)", stBg: s.fSt ? "#f2f5ea" : "#fff",
+      stOpts: [{ v: "", l: "Tous les statuts" }, ...["todo", "plan", "run", "done", "blk"].map(k => ({ v: k, l: SV[k][0] }))],
+      toggleLate: () => this.setState({ fLate: !s.fLate }), lateBd: s.fLate ? "#1d2b20" : "rgba(29,43,32,0.16)", lateBg: s.fLate ? "#1d2b20" : "#fff", lateFg: s.fLate ? "#fbfcf7" : "#1d2b20",
+      showTray: !s.fSt || s.fSt === "todo", tray, trayN: tray.length, trayEmpty: !tray.length,
+      trayHint: agent ? "Signalements vérifiés en attente d'équipe." : "Glissez une carte sur le planning, ou ouvrez-la pour choisir un créneau. Les plus urgentes d'abord.",
+      isWeek, isDay: !isWeek, wDays, wRows, dRows, hours, showNow, nowLeft: ((NOWH - H0) / span * 100) + "%", nowL: fh(NOWH),
+      teamOpts, matOpts, secOpts, timeOpts: TIMES, durOpts: DUR_OPTS,
+      ...det, closeDetail: () => this.setState({ detail: null, panel: null }), closePanel: () => this.setState({ panel: null }), stop: this.stop,
+      openNew: () => this.setState({ nf: { t: null, s: "", pl: "", team: String(teams[0]), date: ymd(TODAY + DAY), time: "07:00", dur: "2", mat: "1", note: "", err: {} } }),
+      closeNew: () => this.setState({ nf: null }), ...nfV,
+      hasToast: !!s.toast, toastT: s.toast ? s.toast.t : "", toastHasA: !!(s.toast && s.toast.a), toastAL: s.toast ? s.toast.aL : "", toastA: () => { const a = s.toast && s.toast.a; this.setState({ toast: null }); if (a) a(); }
+    };
+  }
+
+  detailVals(it, agent) {
+    const s = this.state, k = this.key(it), v = SV[k], sla = this.sla(it), T = it.team != null ? TEAMS[it.team] : null;
+    const A = (l, i, run, st, tip) => ({ l, i, run, tip: tip || l, ...st });
+    let actions = [], next = "", nextI = "chevron_right", nextC = "#2f5a3c";
+    const remind = [A("SMS", "sms", () => this.remind(it, "sms"), SECOND, "Relancer l'équipe par SMS"), A("Appeler", "call", () => this.remind(it, "call"), SECOND, T ? "Appeler " + T.n + " · " + T.tel : "")];
+    if (agent) { next = "Lecture seule : les modifications sont réservées aux superviseurs et administrateurs."; nextI = "visibility"; }
+    else if (it.st === "todo") {
+      next = "Signalement vérifié, sans équipe. Proposé : " + TEAMS[it.sug].n + "."; nextI = "person_add";
+      actions = [A("Planifier", "event", () => this.setState({ panel: "plan" }), PRIMARY)];
+    } else if (it.st === "plan") {
+      if (it.blk) { next = "Empêchée : " + it.blk.m.toLowerCase() + ". Replanifiez ou levez l'empêchement."; nextI = "build"; nextC = "#a14a26";
+        actions = [A("Replanifier", "event", () => this.setState({ panel: "plan" }), PRIMARY), A("Lever l'empêchement", "check", () => this.unblock(it), SECOND), ...remind]; }
+      else { next = "Prévue " + fShort(it.start) + " avec " + T.n + "."; nextI = "event";
+        actions = [A("Démarrer", "play_arrow", () => this.doStart(it), PRIMARY), A("Réaffecter", "swap_horiz", () => this.setState({ panel: "plan" }), SECOND), A("Empêchement", "build", () => this.setState({ panel: "block" }), DANGER), ...remind]; }
+    } else if (it.st === "run") {
+      next = it.blk ? "Empêchée en cours d'intervention : " + it.blk.m.toLowerCase() + "." : "En cours depuis " + fh(hOf(it.start)) + ". Clôture avec photo après passage.";
+      nextI = it.blk ? "build" : "play_arrow"; nextC = it.blk ? "#a14a26" : "#c08a1e";
+      actions = [A("Clôturer avec photo", "photo_camera", () => this.setState({ panel: "close" }), PRIMARY), ...(it.blk ? [A("Lever l'empêchement", "check", () => this.unblock(it), SECOND)] : [A("Empêchement", "build", () => this.setState({ panel: "block" }), DANGER)]), ...remind];
+    } else { next = "Terminée " + dLong(it.start + it.dur * H) + " à " + fh(hOf(it.start + it.dur * H)) + "."; nextI = "check"; }
+
+    const end = it.start ? it.start + it.dur * H : null;
+    const facts = [
+      { k: "Équipe", v: T ? T.n : "Non affectée", sub: T ? "Tél. " + T.tel : "Proposé : " + TEAMS[it.sug].n },
+      { k: "Agent responsable", v: it.agent || "—", sub: "" },
+      { k: "Créneau", v: it.start ? dLong(it.start).replace(/^./, c => c.toUpperCase()) : "À planifier", sub: it.start ? fh(hOf(it.start)) + " – " + fh(hOf(end)) + " · " + fdur(it.dur) : "" },
+      { k: "Matériel", v: MAT[it.matI], sub: "" },
+      ...(it.rep ? [{ k: "Volume estimé", v: it.qtyL, sub: "" }] : []),
+      { k: "Échéance", v: it.due ? dLong(it.due).replace(/^./, c => c.toUpperCase()) + " à " + hm(new Date(it.due)) : "Sans échéance", sub: it.due ? (it.urgent ? "Urgent : 24 h après réception" : "Normal : 72 h après réception") : "Intervention programmée par la mairie" },
+      ...(it.note ? [{ k: "Consigne", v: it.note, sub: "" }] : []),
+      ...(it.closeNote ? [{ k: "Compte rendu", v: it.closeNote, sub: "" }] : [])
+    ];
+    const photos = [];
+    if (it.rep) { if (it.ph) for (let i = 0; i < it.ph; i++) photos.push({ l: "Avant · photo du citoyen" + (it.ph > 1 ? " " + (i + 1) : ""), ph: "photo signalement", empty: true, src: "" }); else photos.push({ l: "Avant · aucune photo reçue", ph: "pas de photo", empty: true, src: "" }); }
+    const af = s.after[it.id];
+    if (af) photos.push({ l: "Après · clôture", src: af, empty: false, ph: "" });
+    else photos.push({ l: it.st === "done" ? "Après · photo de clôture" : "Après · à la clôture", ph: it.st === "done" ? "photo de clôture" : "en attente", empty: true, src: "" });
+
+    const hist = [], ago = t => rel(Math.max(0, (NOW - t) / H));
+    if (it.rep) {
+      const b = it.b, kb = STEPS.indexOf(b.st), tn = b.team != null ? TEAMS[b.team].n : "", age = b.age || 0;
+      if (b.byOp) hist.push({ t: it.recv, who: "Yasmina ADJALLAH", what: "a saisi le signalement (" + CH[b.ch][0].toLowerCase() + ")", i: CH[b.ch][1] });
+      else hist.push({ t: it.recv, who: b.anon ? "Citoyen anonyme" : b.name, what: "a envoyé le signalement par " + CH[b.ch][0], i: CH[b.ch][1] });
+      if (kb >= 1 && !b.byOp) hist.push({ t: NOW - age * 0.9 * H, who: "Issouf TRAORÉ", what: "a validé le signalement", i: "fact_check" });
+      if (kb >= 2) hist.push({ t: NOW - age * 0.75 * H, who: "Awa SANOU", what: "a affecté le signalement à " + tn + (b.iv ? ", " + fDay(b.iv) : ""), i: "person_add" });
+      if (kb >= 3) hist.push({ t: b.st === "Traité" ? it.start : NOW - age * 0.5 * H, who: tn, what: "a démarré l'intervention", i: "play_arrow" });
+      if (b.st === "Traité") hist.push({ t: it.start + it.dur * H, who: tn, what: "a clôturé l'intervention avec photo", i: "photo_camera" });
+    } else {
+      hist.push({ t: it.recv, who: it.by, what: "a programmé l'intervention", i: "event" });
+      if (it.b.st === "done") hist.push({ t: it.b.start + it.b.dur * H, who: TEAMS[it.b.team].n, what: "a clôturé l'intervention avec photo", i: "photo_camera" });
+    }
+    const evs = it.ev.map(e => ({ h: (Date.now() - e.at) / H, who: "Vous", what: e.what, i: e.i, me: true }));
+    const history = [...hist.map(h => ({ ...h, h: (NOW - h.t) / H })), ...evs].sort((a, b) => a.h - b.h).map(h => ({ who: h.who, what: h.what, i: h.i, when: h.me ? rel(h.h) : ago(NOW - h.h * H), bg: h.me ? "#e6ecd6" : "#f2f5ea" }));
+
+    const canN = it.rep && !it.anon;
+    const nL = (on) => canN ? on : it.rep ? "Citoyen anonyme : pas de notification possible" : "Pas de citoyen à prévenir";
+    const pf = s.pf || {}, upP = p => this.setState(st => ({ pf: { ...st.pf, ...p } }));
+    const pts = pf.date ? tsOf(pf.date, pf.time) : null;
+    const pfV = {
+      title: it.st === "todo" ? "Planifier l'intervention" : "Réaffecter ou replanifier", cta: it.st === "todo" ? "Planifier" : "Enregistrer",
+      team: pf.team, onTeam: e => upP({ team: e.target.value }), date: pf.date, onDate: e => upP({ date: e.target.value }), time: pf.time, onTime: e => upP({ time: e.target.value }),
+      dur: pf.dur, onDur: e => upP({ dur: e.target.value }), mat: pf.mat, onMat: e => upP({ mat: e.target.value }), note: pf.note, onNote: e => upP({ note: e.target.value }),
+      warn: !!(it.due && pts && pts + (+pf.dur) * H > it.due), warnT: "Ce créneau dépasse l'échéance du " + (it.due ? dLong(it.due) + " à " + hm(new Date(it.due)) : "") + ".",
+      notify: canN && pf.notify, notifyOff: !canN, notifyOp: canN ? 1 : 0.5, onNotify: e => upP({ notify: e.target.checked }), notifyL: nL("Prévenir le citoyen par SMS"),
+      confirm: () => { if (pf.date) this.doPlan(it, { team: +pf.team, ts: pts, dur: +pf.dur, matI: +pf.mat, note: pf.note.trim(), notify: canN && pf.notify }); }
+    };
+    const cf = s.cf || {}, upC = p => this.setState(st => ({ cf: { ...st.cf, ...p } }));
+    const cfV = {
+      photo: cf.photo, hasPhoto: !!cf.photo, noPhoto: !cf.photo, remove: () => upC({ photo: null }), onPhoto: e => this.readFile(e, d => upC({ photo: d })),
+      note: cf.note, onNote: e => upC({ note: e.target.value }),
+      notify: canN && cf.notify, notifyOff: !canN, notifyOp: canN ? 1 : 0.5, onNotify: e => upC({ notify: e.target.checked }), notifyL: nL("Prévenir le citoyen"),
+      op: cf.photo ? 1 : 0.4, hint: cf.photo ? "" : "Ajoutez la photo après intervention", confirm: () => { if (cf.photo) this.doClose(it, { ...cf, notify: canN && cf.notify }); }
+    };
+    const bf = s.bf || {}, upB = p => this.setState(st => ({ bf: { ...st.bf, ...p } }));
+    const bfV = {
+      motifs: BLK.map(m => { const on = bf.m === m; return { l: m, bg: on ? "#a14a26" : "#fff", fg: on ? "#fbfcf7" : "#1d2b20", bd: on ? "#a14a26" : "rgba(29,43,32,0.18)", pick: () => upB({ m }) }; }),
+      note: bf.note, onNote: e => upB({ note: e.target.value }), date: bf.date, onDate: e => upB({ date: e.target.value }),
+      notify: canN && bf.notify, notifyOff: !canN, notifyOp: canN ? 1 : 0.5, onNotify: e => upB({ notify: e.target.checked }), notifyL: nL("Prévenir le citoyen du report"),
+      op: bf.m ? 1 : 0.4, confirm: () => { if (bf.m) this.doBlock(it, { ...bf, notify: canN && bf.notify }); }
+    };
+    return {
+      dOpen: true, pPlan: s.panel === "plan" && !agent, pClose: s.panel === "close" && !agent, pBlock: s.panel === "block" && !agent, pf: pfV, cf: cfV, bf: bfV,
+      d: {
+        code: it.id, stL: v[0], stBg: v[1], stFg: k === "plan" ? "#7d6216" : k === "todo" ? "#34453a" : v[3] === "#c08a1e" ? "#7d6216" : v[3], stBd: v[2], urgent: it.urgent && it.st !== "done",
+        sla: sla.l, slaC: sla.c, title: it.ty + (it.rep ? "" : " · sans signalement"), sub: "Secteur " + it.s + " · " + it.pl,
+        next, nextI, nextC, actions, facts, photos, history, rep: it.rep,
+        hasBlk: !!it.blk, blkM: it.blk ? it.blk.m : "", blkSub: it.blk ? (it.blk.note ? it.blk.note + " · " : "") + "signalé " + rel((Date.now() - it.blk.at) / H) : "",
+        openRep: () => { if (this.props.openReport) this.props.openReport(it.id); else if (this.props.go) this.props.go("inbox"); }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

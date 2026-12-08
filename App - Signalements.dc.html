@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=add,add_a_photo,arrow_back,arrow_forward,bar_chart,block,build,calendar_view_week,call,call_merge,chat,check,chevron_left,chevron_right,cleaning_services,close,cloud_done,cloud_off,content_copy,dashboard,delete,done_all,drag_indicator,edit_note,event,expand_more,fact_check,filter_list,grid_view,groups,history,inbox,keyboard_double_arrow_left,keyboard_double_arrow_right,language,layers,local_fire_department,local_shipping,location_on,lock,logout,map,more_horiz,no_photography,north_west,notifications,open_in_full,pause,person,person_add,photo_camera,play_arrow,recycling,remove,repeat,replay,scale,schedule,search,send,settings,sms,swap_horiz,timer,today,trending_down,trending_up,tune,undo,view_timeline,visibility,visibility_off,warning&amp;display=block">
+<style>
+body{margin:0;background:#fbfcf7;color:#1d2b20;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#2f5a3c;text-decoration:none}
+a:hover{color:#b85a32}
+input,select,button,textarea{font:inherit;color:inherit}
+input::placeholder,textarea::placeholder{color:#7a877c}
+</style>
+</helmet>
+<div data-screen-label="Signalements" style="display:flex; flex-direction:column; gap:18px; padding-top:28px; font-family:'Hanken Grotesk',system-ui,sans-serif; color:#1d2b20">
+
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px">
+    <span style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:500">
+      <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; flex:none; color:#2f5a3c">location_on</span>{{ scopeLabel }}
+    </span>
+    <button onClick="{{ openNew }}" style="display:flex; align-items:center; gap:8px; height:38px; padding:0 16px 0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px; font-weight:500; white-space:nowrap" style-hover="border-color:#1d2b20">
+      <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">call</span>Saisir un appel ou un SMS
+    </button>
+  </div>
+
+  <div role="tablist" aria-label="Statut" style="display:flex; gap:2px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; border-bottom:1px solid rgba(29,43,32,0.12)">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="8">
+      <button onClick="{{ t.pick }}" role="tab" style="flex:none; display:flex; align-items:center; gap:8px; height:44px; padding:0 14px; border:0; border-bottom:2px solid {{ t.line }}; background:none; cursor:pointer; font-size:14px; color:{{ t.fg }}; font-weight:{{ t.fw }}; white-space:nowrap">
+        {{ t.l }}<span style="min-width:22px; height:20px; padding:0 7px; border-radius:999px; background:{{ t.cbg }}; color:{{ t.cfg }}; font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums">{{ t.n }}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px">
+    <label style="position:relative; display:flex; align-items:center; flex:0 1 240px; min-width:180px">
+      <span style="position:absolute; left:12px; font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; width:18px; overflow:hidden; color:#5d6b60; pointer-events:none">search</span>
+      <input value="{{ q }}" onChange="{{ onQ }}" placeholder="Code, lieu, nom" style="width:100%; height:38px; padding:0 14px 0 38px; border:1px solid rgba(29,43,32,0.16); border-radius:999px; background:#fff; font-size:13px; outline:none">
+    </label>
+    <sc-for list="{{ selects }}" as="f" hint-placeholder-count="4">
+      <label style="position:relative; display:flex; align-items:center">
+        <select value="{{ f.v }}" onChange="{{ f.on }}" aria-label="{{ f.l }}" style="appearance:none; -webkit-appearance:none; height:38px; padding:0 32px 0 14px; border:1px solid {{ f.bd }}; border-radius:999px; background:{{ f.bg }}; font-size:13px; cursor:pointer; outline:none">
+          <sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+        </select>
+        <span style="position:absolute; right:10px; font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; width:18px; overflow:hidden; color:#5d6b60; pointer-events:none">expand_more</span>
+      </label>
+    </sc-for>
+    <button onClick="{{ toggleUn }}" style="display:flex; align-items:center; gap:6px; height:38px; padding:0 14px; border:1px solid {{ unBd }}; border-radius:999px; background:{{ unBg }}; color:{{ unFg }}; cursor:pointer; font-size:13px; white-space:nowrap">
+      <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">person_add</span>Non affectés
+    </button>
+    <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ resetFilters }}" style="height:38px; padding:0 8px; border:0; background:none; cursor:pointer; font-size:13px; color:#2f5a3c; text-decoration:underline" style-hover="color:#b85a32">Réinitialiser</button>
+    </sc-if>
+    <div style="margin-left:auto; display:flex; align-items:center; gap:10px">
+      <span style="font-size:13px; color:#5d6b60; white-space:nowrap">{{ countLabel }}</span>
+      <label style="position:relative; display:flex; align-items:center">
+        <select value="{{ sort }}" onChange="{{ onSort }}" aria-label="Trier" style="appearance:none; -webkit-appearance:none; height:38px; padding:0 32px 0 14px; border:0; border-radius:999px; background:#f2f5ea; font-size:13px; cursor:pointer; outline:none">
+          <sc-for list="{{ sortOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+        </select>
+        <span style="position:absolute; right:10px; font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; width:18px; overflow:hidden; color:#5d6b60; pointer-events:none">expand_more</span>
+      </label>
+    </div>
+  </div>
+
+  <div style="border:1px solid rgba(29,43,32,0.1); border-radius:16px; background:#fff; overflow:hidden">
+    <sc-if value="{{ anySel }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 14px 10px 18px; background:#1d2b20; color:#fbfcf7">
+        <span style="font-size:13px; font-weight:600; margin-right:6px">{{ selLabel }}</span>
+        <sc-for list="{{ bulk }}" as="b" hint-placeholder-count="3">
+          <button onClick="{{ b.run }}" style="display:flex; align-items:center; gap:6px; height:34px; padding:0 14px 0 10px; border:1px solid {{ b.bd }}; border-radius:999px; background:transparent; color:{{ b.fg }}; cursor:pointer; font-size:13px; white-space:nowrap" style-hover="background:rgba(230,236,214,0.12)">
+            <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">{{ b.i }}</span>{{ b.l }}
+          </button>
+        </sc-for>
+        <button onClick="{{ clearSel }}" style="margin-left:auto; display:flex; align-items:center; gap:6px; height:34px; padding:0 10px; border:0; background:none; color:#c9d3b8; cursor:pointer; font-size:13px" style-hover="color:#fbfcf7">
+          <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">close</span>Désélectionner
+        </button>
+      </div>
+    </sc-if>
+    <div style="overflow-x:auto">
+      <div style="min-width:1000px">
+        <div style="display:grid; grid-template-columns:28px 100px minmax(220px,2fr) 108px 132px 108px minmax(130px,1fr) 36px; gap:14px; align-items:center; height:44px; padding:0 14px 0 16px; background:#fbfcf7; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#7a877c">
+          <button onClick="{{ toggleAll }}" aria-label="Tout sélectionner" style="width:28px; height:28px; padding:0; border:0; background:none; cursor:pointer; display:flex; align-items:center; justify-content:center">
+            <span style="width:18px; height:18px; border-radius:5px; border:1.5px solid {{ allBd }}; background:{{ allBg }}; color:#fbfcf7; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:14px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:14px; overflow:hidden; opacity:{{ allOn }}">{{ allIcon }}</span></span>
+          </button>
+          <span>Code</span><span>Signalement</span><span>Reçu</span><span>Délai 48 h</span><span>Statut</span><span>Équipe</span><span></span>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+          <div onClick="{{ r.open }}" onMouseEnter="{{ r.enter }}" onMouseLeave="{{ r.leave }}" style="display:grid; grid-template-columns:28px 100px minmax(220px,2fr) 108px 132px 108px minmax(130px,1fr) 36px; gap:14px; align-items:center; min-height:66px; padding:10px 14px 10px 16px; border-top:1px solid rgba(29,43,32,0.08); background:{{ r.bg }}; cursor:pointer">
+            <button onClick="{{ r.toggle }}" aria-label="Sélectionner" style="width:28px; height:28px; padding:0; border:0; background:none; cursor:pointer; display:flex; align-items:center; justify-content:center">
+              <span style="width:18px; height:18px; border-radius:5px; border:1.5px solid {{ r.ckBd }}; background:{{ r.ckBg }}; color:#fbfcf7; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:14px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:14px; overflow:hidden; opacity:{{ r.ckOn }}">check</span></span>
+            </button>
+            <div style="display:flex; flex-direction:column; gap:4px; min-width:0">
+              <span style="font-size:13px; font-weight:600; font-variant-numeric:tabular-nums">{{ r.code }}</span>
+              <span style="display:flex; align-items:center; gap:5px; font-size:12px; color:#5d6b60; white-space:nowrap"><span style="font-family:'Material Symbols Outlined'; font-size:14px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:14px; overflow:hidden; flex:none">{{ r.chI }}</span>{{ r.chL }}</span>
+            </div>
+            <div style="min-width:0; display:flex; flex-direction:column; gap:4px">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px">
+                <span style="font-size:14px; font-weight:500">{{ r.type }}</span>
+                <sc-if value="{{ r.urgent }}" hint-placeholder-val="{{ false }}"><span style="padding:1px 8px; border-radius:999px; background:#b85a32; color:#fbfcf7; font-size:11px; font-weight:500">Urgent</span></sc-if>
+                <sc-if value="{{ r.hasDup }}" hint-placeholder-val="{{ false }}"><span style="display:flex; align-items:center; gap:4px; padding:1px 8px 1px 6px; border-radius:999px; background:#eef1e6; color:#34453a; font-size:11px; font-weight:500; white-space:nowrap"><span style="font-family:'Material Symbols Outlined'; font-size:13px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:13px; overflow:hidden">call_merge</span>{{ r.dupL }}</span></sc-if>
+              </div>
+              <span style="font-size:12px; color:#5d6b60; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.place }}</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px">
+              <span style="font-size:13px">{{ r.recv }}</span>
+              <span style="font-size:12px; color:#7a877c">{{ r.recvSub }}</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px">
+              <span style="font-size:12px; color:{{ r.dlC }}; font-weight:{{ r.dlW }}; white-space:nowrap">{{ r.dl }}</span>
+              <sc-if value="{{ r.showBar }}" hint-placeholder-val="{{ true }}"><div style="height:4px; border-radius:999px; background:#eef1e6; overflow:hidden"><div style="height:100%; width:{{ r.barW }}; background:{{ r.barC }}; border-radius:999px"></div></div></sc-if>
+            </div>
+            <div><span style="display:inline-block; padding:3px 10px; border-radius:999px; border:1px solid {{ r.stBd }}; background:{{ r.stBg }}; color:{{ r.stFg }}; font-size:12px; font-weight:500; white-space:nowrap">{{ r.st }}</span></div>
+            <div style="display:flex; flex-direction:column; gap:4px; min-width:0">
+              <span style="font-size:13px; color:{{ r.teamC }}; font-weight:{{ r.teamW }}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.team }}</span>
+              <span style="font-size:12px; color:#7a877c; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ r.teamSub }}</span>
+            </div>
+            <button onClick="{{ r.more }}" title="Actions rapides" aria-label="Actions rapides" style="width:32px; height:32px; padding:0; border:0; border-radius:8px; background:{{ r.moreBg }}; opacity:{{ r.moreOp }}; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#1d2b20" style-hover="background:#e6ecd6">
+              <span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">more_horiz</span>
+            </button>
+          </div>
+        </sc-for>
+        <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:64px 20px; border-top:1px solid rgba(29,43,32,0.08); text-align:center">
+            <div style="font-family:'Newsreader',serif; font-size:24px">Aucun signalement</div>
+            <div style="margin-top:6px; font-size:13px; color:#5d6b60">Rien ne correspond à ces filtres dans ce périmètre.</div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+  <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ showMore }}" style="align-self:center; height:40px; padding:0 20px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px" style-hover="border-color:#1d2b20">{{ moreLabel }}</button>
+  </sc-if>
+
+  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeMenu }}" style="position:fixed; inset:0; z-index:65"></div>
+    <div role="menu" style="position:fixed; top:{{ menuTop }}; left:{{ menuLeft }}; z-index:66; width:270px; padding:6px; background:#fff; border:1px solid rgba(29,43,32,0.12); border-radius:14px; box-shadow:0 18px 50px -12px rgba(29,43,32,0.3)">
+      <div style="padding:8px 10px 6px; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#7a877c">{{ menuCode }}</div>
+      <sc-for list="{{ menuItems }}" as="m" hint-placeholder-count="5">
+        <sc-if value="{{ m.sep }}" hint-placeholder-val="{{ false }}"><div style="height:1px; margin:6px 4px; background:rgba(29,43,32,0.08)"></div></sc-if>
+        <sc-if value="{{ m.btn }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ m.run }}" role="menuitem" style="display:flex; align-items:center; gap:10px; width:100%; height:38px; padding:0 10px; border:0; border-radius:8px; background:none; cursor:pointer; text-align:left; font-size:13px; color:{{ m.fg }}" style-hover="background:#f2f5ea">
+            <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; flex:none">{{ m.i }}</span>{{ m.l }}
+          </button>
+        </sc-if>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ nfOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeNew }}" style="position:fixed; inset:0; z-index:70; background:rgba(29,43,32,0.42); display:flex; align-items:center; justify-content:center; padding:24px">
+      <div onClick="{{ stop }}" role="dialog" aria-label="Nouveau signalement" style="width:1120px; max-width:100%; height:min(860px,100%); display:flex; flex-direction:column; background:#fbfcf7; border-radius:20px; overflow:hidden; box-shadow:0 30px 80px -20px rgba(29,43,32,0.45)">
+        <div style="flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:22px 28px 18px; background:#fff; border-bottom:1px solid rgba(29,43,32,0.1)">
+          <div>
+            <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#2f5a3c">Saisie opérateur</div>
+            <div style="margin-top:6px; font-family:'Newsreader',serif; font-size:30px; line-height:1.1">Nouveau signalement</div>
+            <div style="margin-top:4px; font-size:13px; color:#5d6b60">Pour un appel, un SMS, un message WhatsApp ou une visite au guichet.</div>
+          </div>
+          <button onClick="{{ closeNew }}" title="Fermer" style="flex:none; width:40px; height:40px; border:1px solid rgba(29,43,32,0.16); border-radius:50%; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">close</span></button>
+        </div>
+        <div style="flex:1; min-height:0; overflow-y:auto">
+          <div style="display:flex; flex-wrap:wrap; gap:20px; padding:24px 28px">
+            <div style="flex:1.5 1 460px; min-width:0; display:flex; flex-direction:column; gap:26px">
+              <div style="display:flex; flex-direction:column; gap:12px">
+                <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">01 · Canal et citoyen</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px">
+                  <sc-for list="{{ nf.chans }}" as="c" hint-placeholder-count="4">
+                    <button onClick="{{ c.pick }}" style="display:flex; align-items:center; gap:6px; height:38px; padding:0 14px 0 10px; border:1px solid {{ c.bd }}; border-radius:999px; background:{{ c.bg }}; color:{{ c.fg }}; cursor:pointer; font-size:13px">
+                      <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">{{ c.i }}</span>{{ c.l }}
+                    </button>
+                  </sc-for>
+                </div>
+                <label style="display:flex; align-items:center; gap:10px; font-size:14px; cursor:pointer"><input type="checkbox" checked="{{ nf.anon }}" onChange="{{ nf.onAnon }}" style="width:18px; height:18px; accent-color:#2f5a3c">Le citoyen souhaite rester anonyme</label>
+                <sc-if value="{{ nf.notAnon }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:10px">
+                    <input value="{{ nf.name }}" onChange="{{ nf.onName }}" placeholder="Nom et prénom" style="height:44px; padding:0 14px; border:1px solid rgba(29,43,32,0.18); border-radius:12px; background:#fff; font-size:14px; outline:none">
+                    <input value="{{ nf.tel }}" onChange="{{ nf.onTel }}" type="tel" placeholder="Téléphone *" style="height:44px; padding:0 14px; border:1px solid {{ nf.telBd }}; border-radius:12px; background:#fff; font-size:14px; outline:none">
+                  </div>
+                  <sc-if value="{{ nf.errTel }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px; color:#a14a26">Numéro requis pour le suivi, ou cochez « anonyme ».</span></sc-if>
+                </sc-if>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:12px">
+                <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">02 · Type de déchet *</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px">
+                  <sc-for list="{{ nf.types }}" as="t" hint-placeholder-count="5">
+                    <button onClick="{{ t.pick }}" style="height:38px; padding:0 14px; border:1px solid {{ t.bd }}; border-radius:999px; background:{{ t.bg }}; color:{{ t.fg }}; cursor:pointer; font-size:13px">{{ t.l }}</button>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ nf.errTy }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px; color:#a14a26">Choisissez un type de déchet.</span></sc-if>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:12px">
+                <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">03 · Lieu *</div>
+                <div style="display:grid; grid-template-columns:minmax(0,180px) minmax(0,1fr); gap:10px">
+                  <label style="position:relative; display:flex; align-items:center">
+                    <select value="{{ nf.s }}" onChange="{{ nf.onSec }}" style="appearance:none; -webkit-appearance:none; width:100%; height:44px; padding:0 32px 0 14px; border:1px solid {{ nf.secBd }}; border-radius:12px; background:#fff; font-size:14px; cursor:pointer; outline:none">
+                      <sc-for list="{{ nf.secOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+                    </select>
+                    <span style="position:absolute; right:10px; font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; width:18px; overflow:hidden; color:#5d6b60; pointer-events:none">expand_more</span>
+                  </label>
+                  <input value="{{ nf.pl }}" onChange="{{ nf.onPl }}" placeholder="Point de repère (devant l'école, près du marché…)" style="height:44px; padding:0 14px; border:1px solid rgba(29,43,32,0.18); border-radius:12px; background:#fff; font-size:14px; outline:none; min-width:0">
+                </div>
+                <sc-if value="{{ nf.errS }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px; color:#a14a26">Choisissez le secteur.</span></sc-if>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:12px">
+                <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">04 · Détails</div>
+                <div style="display:flex; flex-wrap:wrap; gap:16px 28px">
+                  <div style="display:flex; flex-direction:column; gap:8px">
+                    <span style="font-size:13px; color:#5d6b60">Urgence</span>
+                    <div style="display:flex; gap:4px; padding:4px; border:1px solid rgba(29,43,32,0.14); border-radius:999px; background:#fff">
+                      <sc-for list="{{ nf.urgs }}" as="u" hint-placeholder-count="2"><button onClick="{{ u.pick }}" style="height:32px; padding:0 14px; border:0; border-radius:999px; background:{{ u.bg }}; color:{{ u.fg }}; cursor:pointer; font-size:13px">{{ u.l }}</button></sc-for>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:8px">
+                    <span style="font-size:13px; color:#5d6b60">Quantité</span>
+                    <div style="display:flex; gap:4px; padding:4px; border:1px solid rgba(29,43,32,0.14); border-radius:999px; background:#fff">
+                      <sc-for list="{{ nf.qtys }}" as="u" hint-placeholder-count="3"><button onClick="{{ u.pick }}" style="height:32px; padding:0 14px; border:0; border-radius:999px; background:{{ u.bg }}; color:{{ u.fg }}; cursor:pointer; font-size:13px">{{ u.l }}</button></sc-for>
+                    </div>
+                  </div>
+                </div>
+                <textarea value="{{ nf.desc }}" onChange="{{ nf.onDesc }}" rows="3" placeholder="Ce que décrit le citoyen" style="width:100%; padding:12px 14px; border:1px solid rgba(29,43,32,0.18); border-radius:12px; background:#fff; font-size:14px; line-height:1.5; resize:vertical; outline:none"></textarea>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:12px">
+                <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">05 · Photos reçues (WhatsApp)</div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px">
+                  <sc-for list="{{ nf.photos }}" as="p" hint-placeholder-count="0">
+                    <div style="position:relative; aspect-ratio:1; border-radius:12px; overflow:hidden; background:#e6ecd6">
+                      <img src="{{ p.src }}" alt="Photo reçue" style="width:100%; height:100%; object-fit:cover; display:block">
+                      <button onClick="{{ p.remove }}" aria-label="Retirer" style="position:absolute; top:6px; right:6px; width:28px; height:28px; border:0; border-radius:50%; background:rgba(29,43,32,0.8); color:#fbfcf7; cursor:pointer; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden">close</span></button>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ nf.canPhoto }}" hint-placeholder-val="{{ true }}">
+                    <label style="aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:1px dashed rgba(29,43,32,0.3); border-radius:12px; background:#fff; cursor:pointer; font-size:12px; color:#5d6b60">
+                      <input type="file" accept="image/*" onChange="{{ nf.onPhoto }}" style="display:none">
+                      <span style="font-family:'Material Symbols Outlined'; font-size:22px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:22px; overflow:hidden">photo_camera</span>Ajouter
+                    </label>
+                  </sc-if>
+                </div>
+              </div>
+            </div>
+            <div style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column; gap:16px">
+              <section style="padding:20px 22px 10px; border:1px solid rgba(29,43,32,0.1); border-radius:16px; background:#fff">
+                <div style="font-family:'Newsreader',serif; font-size:22px">Déjà signalé ?</div>
+                <div style="margin-top:4px; font-size:13px; color:#5d6b60">{{ nf.simSub }}</div>
+                <div style="margin-top:10px">
+                  <sc-for list="{{ nf.sims }}" as="x" hint-placeholder-count="0">
+                    <div style="display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; padding:12px 0; border-top:1px solid rgba(29,43,32,0.08)">
+                      <div style="min-width:0; display:flex; flex-direction:column; gap:3px">
+                        <span style="display:flex; align-items:center; gap:8px; font-size:13px"><strong style="font-weight:600">{{ x.code }}</strong><span style="padding:1px 8px; border-radius:999px; background:{{ x.stBg }}; color:{{ x.stFg }}; font-size:11px">{{ x.st }}</span></span>
+                        <span style="font-size:13px; font-weight:{{ x.fw }}">{{ x.l }}</span>
+                        <span style="font-size:12px; color:#7a877c">{{ x.sub }}</span>
+                      </div>
+                      <button onClick="{{ x.open }}" style="height:32px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:12px" style-hover="border-color:#1d2b20">Ouvrir</button>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <div style="flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; padding:14px 28px; background:#fff; border-top:1px solid rgba(29,43,32,0.1)">
+          <label style="display:flex; align-items:center; gap:10px; font-size:14px; cursor:pointer"><input type="checkbox" checked="{{ nf.verified }}" onChange="{{ nf.onVerified }}" style="width:18px; height:18px; accent-color:#2f5a3c">Vérifié pendant l'échange (passe directement à « Vérifié »)</label>
+          <div style="margin-left:auto; display:flex; gap:8px">
+            <button onClick="{{ closeNew }}" style="height:42px; padding:0 18px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:14px">Annuler</button>
+            <button onClick="{{ nf.submit }}" style="display:flex; align-items:center; gap:8px; height:42px; padding:0 20px 0 16px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; cursor:pointer; font-size:14px; font-weight:500" style-hover="background:#2f5a3c"><span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">check</span>Enregistrer le signalement</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeDetail }}" style="position:fixed; inset:0; z-index:72; background:rgba(29,43,32,0.42); display:flex; align-items:center; justify-content:center; padding:24px">
+      <div onClick="{{ stop }}" role="dialog" aria-label="{{ d.code }}" data-screen-label="Fiche signalement" style="width:1200px; max-width:100%; height:min(900px,100%); display:flex; flex-direction:column; background:#fbfcf7; border-radius:20px; overflow:hidden; box-shadow:0 30px 80px -20px rgba(29,43,32,0.45)">
+        <div style="flex:none; padding:22px 28px 18px; background:#fff; border-bottom:1px solid rgba(29,43,32,0.1)">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px">
+            <div style="min-width:0">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px">
+                <span style="font-family:'Newsreader',serif; font-size:32px; line-height:1; letter-spacing:-0.01em">{{ d.code }}</span>
+                <span style="padding:3px 10px; border-radius:999px; border:1px solid {{ d.stBd }}; background:{{ d.stBg }}; color:{{ d.stFg }}; font-size:12px; font-weight:500">{{ d.st }}</span>
+                <sc-if value="{{ d.urgent }}" hint-placeholder-val="{{ false }}"><span style="padding:3px 10px; border-radius:999px; background:#b85a32; color:#fbfcf7; font-size:12px; font-weight:500">Urgent</span></sc-if>
+                <sc-if value="{{ d.late }}" hint-placeholder-val="{{ false }}"><span style="padding:3px 10px; border-radius:999px; background:#f5efdc; color:#7d6216; font-size:12px; font-weight:500">En retard</span></sc-if>
+                <sc-for list="{{ d.dupLinks }}" as="x" hint-placeholder-count="0">
+                  <button onClick="{{ x.run }}" style="display:flex; align-items:center; gap:5px; height:26px; padding:0 10px 0 8px; border:0; border-radius:999px; background:#eef1e6; color:#34453a; cursor:pointer; font-size:12px; font-weight:500" style-hover="background:#e6ecd6"><span style="font-family:'Material Symbols Outlined'; font-size:15px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:15px; overflow:hidden">call_merge</span>{{ x.l }}</button>
+                </sc-for>
+              </div>
+              <div style="margin-top:8px; font-size:18px; font-weight:500">{{ d.title }}</div>
+              <div style="margin-top:3px; font-size:13px; color:#5d6b60">{{ d.sub }}</div>
+            </div>
+            <button onClick="{{ closeDetail }}" title="Fermer (Échap)" style="flex:none; width:40px; height:40px; border:1px solid rgba(29,43,32,0.16); border-radius:50%; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">close</span></button>
+          </div>
+          <sc-if value="{{ d.showSteps }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:18px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px">
+              <sc-for list="{{ d.steps }}" as="p" hint-placeholder-count="5">
+                <div style="display:flex; flex-direction:column; gap:7px">
+                  <div style="height:4px; border-radius:999px; background:{{ p.bar }}"></div>
+                  <span style="display:flex; align-items:center; gap:4px; font-size:12px; color:{{ p.fg }}; font-weight:{{ p.fw }}"><span style="font-family:'Material Symbols Outlined'; font-size:14px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:14px; overflow:hidden; opacity:{{ p.ck }}">check</span>{{ p.l }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 28px; background:#fff; border-bottom:1px solid rgba(29,43,32,0.1)">
+          <div style="flex:1 1 280px; display:flex; align-items:center; gap:8px; font-size:13px; color:#34453a">
+            <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; flex:none; color:#2f5a3c">{{ d.nextI }}</span><span style="text-wrap:pretty">{{ d.next }}</span>
+          </div>
+          <sc-for list="{{ d.actions }}" as="a" hint-placeholder-count="2">
+            <button onClick="{{ a.run }}" style="display:flex; align-items:center; gap:7px; height:40px; padding:0 16px 0 12px; border:1px solid {{ a.bd }}; border-radius:999px; background:{{ a.bg }}; color:{{ a.fg }}; cursor:pointer; font-size:13px; font-weight:500; white-space:nowrap">
+              <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">{{ a.i }}</span>{{ a.l }}
+            </button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ pAssign }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:none; padding:18px 28px 20px; background:#f2f5ea; border-bottom:1px solid rgba(29,43,32,0.1); display:flex; flex-direction:column; gap:14px">
+            <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">{{ aff.title }}</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px">
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Équipe
+                <select value="{{ aff.team }}" onChange="{{ aff.onTeam }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+                  <sc-for list="{{ aff.teams }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Date
+                <input type="date" value="{{ aff.date }}" onChange="{{ aff.onDate }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+              </label>
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60">Heure
+                <select value="{{ aff.time }}" onChange="{{ aff.onTime }}" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+                  <sc-for list="{{ aff.times }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+                </select>
+              </label>
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5d6b60; grid-column:span 2">Consigne pour l'équipe
+                <input value="{{ aff.note }}" onChange="{{ aff.onNote }}" placeholder="Matériel, accès, contact sur place…" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; color:#1d2b20; outline:none">
+              </label>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px">
+              <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; opacity:{{ aff.notifyOp }}"><input type="checkbox" checked="{{ aff.notify }}" disabled="{{ aff.notifyOff }}" onChange="{{ aff.onNotify }}" style="width:16px; height:16px; accent-color:#2f5a3c">Prévenir le citoyen par SMS</label>
+              <div style="margin-left:auto; display:flex; gap:8px">
+                <button onClick="{{ closePanel }}" style="height:40px; padding:0 16px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px">Annuler</button>
+                <button onClick="{{ aff.confirm }}" style="height:40px; padding:0 18px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; cursor:pointer; font-size:13px; font-weight:500" style-hover="background:#2f5a3c">{{ aff.cta }}</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ pClose }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:none; padding:18px 28px 20px; background:#f2f5ea; border-bottom:1px solid rgba(29,43,32,0.1); display:flex; flex-wrap:wrap; gap:16px 20px; align-items:flex-start">
+            <div style="flex:none; width:150px">
+              <sc-if value="{{ clo.hasPhoto }}" hint-placeholder-val="{{ false }}">
+                <div style="position:relative; aspect-ratio:4/3; border-radius:12px; overflow:hidden; background:#e6ecd6">
+                  <img src="{{ clo.photo }}" alt="Photo de clôture" style="width:100%; height:100%; object-fit:cover; display:block">
+                  <button onClick="{{ clo.remove }}" aria-label="Retirer" style="position:absolute; top:6px; right:6px; width:26px; height:26px; border:0; border-radius:50%; background:rgba(29,43,32,0.8); color:#fbfcf7; cursor:pointer; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:15px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:15px; overflow:hidden">close</span></button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ clo.noPhoto }}" hint-placeholder-val="{{ true }}">
+                <label style="aspect-ratio:4/3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:1px dashed rgba(29,43,32,0.35); border-radius:12px; background:#fff; cursor:pointer; font-size:12px; color:#5d6b60; text-align:center">
+                  <input type="file" accept="image/*" capture="environment" onChange="{{ clo.onPhoto }}" style="display:none">
+                  <span style="font-family:'Material Symbols Outlined'; font-size:22px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:22px; overflow:hidden">photo_camera</span>Photo après *
+                </label>
+              </sc-if>
+            </div>
+            <div style="flex:1 1 320px; display:flex; flex-direction:column; gap:10px">
+              <div style="font-size:12px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600">Clôturer avec photo</div>
+              <input value="{{ clo.note }}" onChange="{{ clo.onNote }}" placeholder="Commentaire de clôture (volume ramassé, remarques)" style="height:42px; padding:0 12px; border:1px solid rgba(29,43,32,0.18); border-radius:10px; background:#fff; font-size:14px; outline:none">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px">
+                <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; opacity:{{ clo.notifyOp }}"><input type="checkbox" checked="{{ clo.notify }}" disabled="{{ clo.notifyOff }}" onChange="{{ clo.onNotify }}" style="width:16px; height:16px; accent-color:#2f5a3c">Informer le citoyen</label>
+                <div style="margin-left:auto; display:flex; gap:8px">
+                  <button onClick="{{ closePanel }}" style="height:40px; padding:0 16px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px">Annuler</button>
+                  <button onClick="{{ clo.confirm }}" title="{{ clo.hint }}" style="height:40px; padding:0 18px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; cursor:pointer; font-size:13px; font-weight:500; opacity:{{ clo.op }}">Clôturer le signalement</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ bodyCompare }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:1; min-height:0; overflow-y:auto; padding:22px 28px 28px; display:flex; flex-direction:column; gap:18px">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px">
+              <button onClick="{{ cmp.back }}" style="display:flex; align-items:center; gap:6px; height:36px; padding:0 14px 0 10px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px"><span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">arrow_back</span>Retour à la fiche</button>
+              <span style="font-family:'Newsreader',serif; font-size:24px">Comparer avant fusion</span>
+              <span style="font-size:13px; color:#5d6b60">{{ cmp.dist }}</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:16px">
+              <sc-for list="{{ cmp.cols }}" as="c" hint-placeholder-count="2">
+                <section style="padding:22px; border:1px solid rgba(29,43,32,0.1); border-radius:16px; background:#fff; display:flex; flex-direction:column; gap:14px; min-width:0">
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px">
+                    <span style="font-family:'Newsreader',serif; font-size:26px">{{ c.code }}</span>
+                    <span style="padding:2px 9px; border-radius:999px; border:1px solid {{ c.stBd }}; background:{{ c.stBg }}; color:{{ c.stFg }}; font-size:12px">{{ c.st }}</span>
+                    <span style="margin-left:auto; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#7a877c">{{ c.role }}</span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px">
+                    <sc-for list="{{ c.photos }}" as="p" hint-placeholder-count="0">
+                      <div style="aspect-ratio:4/3; border-radius:10px; background:repeating-linear-gradient(135deg,#e6ecd6 0 10px,#eef1e6 10px 20px); display:flex; align-items:flex-end; padding:8px"><span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#5d6b60">{{ p }}</span></div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ c.noPhoto }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px; color:#7a877c">Aucune photo</div></sc-if>
+                  <div style="font-size:14px; line-height:1.5; text-wrap:pretty">« {{ c.desc }} »</div>
+                  <div style="display:flex; flex-direction:column">
+                    <sc-for list="{{ c.rows }}" as="x" hint-placeholder-count="6">
+                      <div style="display:grid; grid-template-columns:120px minmax(0,1fr); gap:12px; padding:9px 0; border-top:1px solid rgba(29,43,32,0.08); font-size:13px">
+                        <span style="color:#5d6b60">{{ x.k }}</span><span style="font-weight:{{ x.fw }}; color:{{ x.c }}">{{ x.v }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </section>
+              </sc-for>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:16px 20px; border-radius:16px; background:#fff; border:1px solid rgba(29,43,32,0.1)">
+              <span style="flex:1 1 280px; font-size:13px; color:#34453a; text-wrap:pretty">{{ cmp.explain }}</span>
+              <sc-if value="{{ cmp.canNotDup }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ cmp.notDup }}" style="height:40px; padding:0 16px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px">Ce ne sont pas des doublons</button>
+              </sc-if>
+              <sc-if value="{{ cmp.canMerge }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ cmp.merge }}" style="display:flex; align-items:center; gap:7px; height:40px; padding:0 18px 0 14px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; cursor:pointer; font-size:13px; font-weight:500" style-hover="background:#2f5a3c"><span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">call_merge</span>{{ cmp.mergeL }}</button>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ bodyMain }}" hint-placeholder-val="{{ true }}">
+          <div style="flex:1; min-height:0; overflow-y:auto">
+            <div style="display:flex; flex-wrap:wrap; gap:16px; padding:20px 28px 28px; align-items:flex-start">
+              <div style="flex:1.45 1 460px; min-width:0; display:flex; flex-direction:column; gap:16px">
+                <section style="padding:22px; border:1px solid rgba(29,43,32,0.1); border-radius:16px; background:#fff">
+                  <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:14px">
+                    <h3 style="margin:0; font-family:'Newsreader',serif; font-weight:400; font-size:22px">{{ d.photoTitle }}</h3>
+                    <span style="font-size:12px; color:#7a877c">{{ d.photoNote }}</span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px">
+                    <sc-for list="{{ d.photos }}" as="p" hint-placeholder-count="2">
+                      <div style="position:relative; aspect-ratio:4/3; border-radius:12px; overflow:hidden; background:repeating-linear-gradient(135deg,#e6ecd6 0 10px,#eef1e6 10px 20px)">
+                        <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.img }}" alt="{{ p.l }}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block"></sc-if>
+                        <span style="position:absolute; left:8px; bottom:8px; padding:3px 8px; border-radius:6px; background:rgba(251,252,247,0.9); font-family:'JetBrains Mono',monospace; font-size:10px; color:#34453a">{{ p.l }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ d.noPhotos }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex; align-items:center; gap:10px; padding:18px; border-radius:12px; background:#fbfcf7; font-size:13px; color:#5d6b60"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">no_photography</span>Le citoyen n'a pas envoyé de photo.</div>
+                  </sc-if>
+                </section>
+
+                <section style="padding:22px; border:1px solid rgba(29,43,32,0.1); border-radius:16px; background:#fff; display:flex; flex-direction:column; gap:16px">
+                  <h3 style="margin:0; font-family:'Newsreader',serif; font-weight:400; font-size:22px">Description</h3>
+                  <p style="margin:0; font-size:15px; line-height:1.55; text-wrap:pretty">« {{ d.desc }} »</p>
+                  <div style="display:flex; flex-direction:column">
+                    <div style="display:grid; grid-template-columns:140px minmax(0,1fr); gap:12px; align-items:center; padding:10px 0; border-top:1px solid rgba(29,43,32,0.08); font-size:14px">
+                      <span style="color:#5d6b60">Type</span>
+                      <sc-if value="{{ d.canEdit }}" hint-placeholder-val="{{ false }}">
+                        <label style="position:relative; display:flex; align-items:center; justify-self:start">
+                          <select value="{{ d.ty }}" onChange="{{ d.onType }}" style="appearance:none; -webkit-appearance:none; height:34px; padding:0 30px 0 12px; border:1px solid rgba(29,43,32,0.16); border-radius:8px; background:#fff; font-size:14px; cursor:pointer; outline:none">
+                            <sc-for list="{{ d.typeOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+                          </select>
+                          <span style="position:absolute; right:8px; font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; width:18px; overflow:hidden; color:#5d6b60; pointer-events:none">expand_more</span>
+                        </label>
+                      </sc-if>
+                      <sc-if value="{{ d.noEdit }}" hint-placeholder-val="{{ true }}"><span>{{ d.type }}</span></sc-if>
+                    </div>
+                    <div style="display:grid; grid-template-columns:140px minmax(0,1fr); gap:12px; align-items:center; padding:10px 0; border-top:1px solid rgba(29,43,32,0.08); font-size:14px">
+                      <span style="color:#5d6b60">Urgence</span>
+                      <sc-if value="{{ d.canEdit }}" hint-placeholder-val="{{ false }}">
+                        <div style="justify-self:start; display:flex; gap:4px; padding:3px; border:1px solid rgba(29,43,32,0.14); border-radius:999px; background:#fff">
+                          <sc-for list="{{ d.urgOpts }}" as="u" hint-placeholder-count="2"><button onClick="{{ u.pick }}" style="height:28px; padding:0 12px; border:0; border-radius:999px; background:{{ u.bg }}; color:{{ u.fg }}; cursor:pointer; font-size:13px">{{ u.l }}</button></sc-for>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ d.noEdit }}" hint-placeholder-val="{{ true }}"><span>{{ d.urgL }}</span></sc-if>
+                    </div>
+                    <sc-for list="{{ d.facts }}" as="x" hint-placeholder-count="5">
+                      <div style="display:grid; grid-template-columns:140px minmax(0,1fr); gap:12px; padding:10px 0; border-top:1px solid rgba(29,43,32,0.08); font-size:14px">
+                        <span style="color:#5d6b60">{{ x.k }}</span><span>{{ x.v }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </section>
+
+                <section style="border:1px solid rgba(29,43,32,0.1); border-radius:16px; background:#fff; overflow:hidden">
+                  <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 12px; padding:20px 22px 14px">
+                    <h3 style="margin:0; font-family:'Newsreader',serif; font-weight:400; font-size:22px">Localisation</h3>
+                    <span style="font-size:13px; color:#5d6b60">{{ d.locSub }}</span>
+                  </div>
+                  <div style="position:relative; height:260px; background:#eef1e6; border-top:1px solid rgba(29,43,32,0.08)">
+                    <iframe ref="{{ mapRef }}" src="./App%20-%20Mini-carte.html" title="Localisation du signalement" style="position:absolute; inset:0; width:100%; height:100%; border:0; display:block"></iframe>
+                  </div>
+                  <div style="padding:6px 22px 10px">
+                    <div style="padding:12px 0 6px; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">{{ d.nearTitle }}</div>
+                    <sc-for list="{{ d.near }}" as="x" hint-placeholder-count="3">
+                      <div style="display:grid; grid-template-columns:64px minmax(0,1fr) auto; gap:12px; align-items:center; padding:11px 0; border-top:1px solid rgba(29,43,32,0.08)">
+                        <span style="font-size:13px; color:#5d6b60; font-variant-numeric:tabular-nums">{{ x.dist }}</span>
+                        <div style="min-width:0; display:flex; flex-direction:column; gap:2px">
+                          <span style="display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px"><strong style="font-weight:600">{{ x.code }}</strong>{{ x.l }}<span style="padding:1px 8px; border-radius:999px; border:1px solid {{ x.stBd }}; background:{{ x.stBg }}; color:{{ x.stFg }}; font-size:11px">{{ x.st }}</span></span>
+                          <span style="font-size:12px; color:#7a877c">{{ x.sub }}</span>
+                        </div>
+                        <div style="display:flex; gap:6px">
+                          <sc-if value="{{ x.canCmp }}" hint-placeholder-val="{{ false }}"><button onClick="{{ x.cmp }}" style="display:flex; align-items:center; gap:4px; height:32px; padding:0 12px 0 8px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:12px" style-hover="border-color:#1d2b20"><span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden">call_merge</span>Comparer</button></sc-if>
+                          <button onClick="{{ x.open }}" title="Ouvrir" style="width:32px; height:32px; border:1px solid rgba(29,43,32,0.18); border-radius:50%; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center" style-hover="border-color:#1d2b20"><span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden">arrow_forward</span></button>
+                        </div>
+                      </div>
+                    </sc-for>
+                    <sc-if value="{{ d.noNear }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 0; border-top:1px solid rgba(29,43,32,0.08); font-size:13px; color:#5d6b60">Aucun autre signalement à moins de 400 m.</div></sc-if>
+                  </div>
+                </section>
+              </div>
+
+              <div style="flex:1 1 320px; min-width:0; display:flex; flex-direction:column; gap:16px">
+                <section style="padding:20px 22px; border:1px solid rgba(29,43,32,0.1); border-radius:16px; background:#fff; display:flex; flex-direction:column; gap:10px">
+                  <span style="display:flex; align-items:center; gap:8px; font-size:13px; color:#5d6b60"><span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">timer</span>{{ d.dlLabel }}</span>
+                  <span style="display:flex; align-items:baseline; gap:8px"><span style="font-family:'Newsreader',serif; font-size:40px; line-height:1; color:{{ d.dlC }}; font-variant-numeric:tabular-nums">{{ d.dlBig }}</span><span style="font-size:14px; color:#5d6b60">{{ d.dlUnit }}</span></span>
+                  <sc-if value="{{ d.dlBar }}" hint-placeholder-val="{{ true }}"><div style="height:6px; border-radius:999px; background:#eef1e6; overflow:hidden"><div style="height:100%; width:{{ d.dlW }}; background:{{ d.dlC }}; border-radius:999px"></div></div></sc-if>
+                  <span style="font-size:13px; color:#34453a">{{ d.dlSub }}</span>
+                </section>
+
+                <section style="padding:20px 22px; border:1px solid rgba(29,43,32,0.1); border-radius:16px; background:#fff; display:flex; flex-direction:column; gap:12px">
+                  <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">Citoyen</div>
+                  <sc-if value="{{ d.anon }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex; gap:12px; align-items:flex-start">
+                      <span style="width:40px; height:40px; flex:none; border-radius:50%; background:#eef1e6; color:#5d6b60; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">visibility_off</span></span>
+                      <div style="display:flex; flex-direction:column; gap:3px"><span style="font-size:14px; font-weight:600">Signalement anonyme</span><span style="font-size:13px; line-height:1.45; color:#5d6b60; text-wrap:pretty">Aucune coordonnée transmise. Le citoyen suit l'avancement avec le code {{ d.code }}.</span></div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ d.known }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex; gap:12px; align-items:center">
+                      <span style="width:40px; height:40px; flex:none; border-radius:50%; background:#2f5a3c; color:#fbfcf7; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600">{{ d.ini }}</span>
+                      <div style="min-width:0; display:flex; flex-direction:column; gap:2px"><span style="font-size:14px; font-weight:600">{{ d.name }}</span><span style="font-size:13px; color:#5d6b60; font-variant-numeric:tabular-nums">{{ d.tel }}</span></div>
+                    </div>
+                    <sc-if value="{{ d.canContact }}" hint-placeholder-val="{{ true }}">
+                      <div style="display:flex; gap:8px">
+                        <button onClick="{{ d.call }}" style="flex:1; display:flex; align-items:center; justify-content:center; gap:6px; height:38px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px" style-hover="border-color:#1d2b20"><span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">call</span>Rappeler</button>
+                        <button onClick="{{ d.toMsg }}" style="flex:1; display:flex; align-items:center; justify-content:center; gap:6px; height:38px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px" style-hover="border-color:#1d2b20"><span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">sms</span>SMS / WhatsApp</button>
+                      </div>
+                    </sc-if>
+                  </sc-if>
+                </section>
+
+                <section style="border:1px solid rgba(29,43,32,0.1); border-radius:16px; background:#fff; overflow:hidden">
+                  <div role="tablist" style="display:flex; padding:0 14px; border-bottom:1px solid rgba(29,43,32,0.1)">
+                    <sc-for list="{{ d.tabs }}" as="t" hint-placeholder-count="3">
+                      <button onClick="{{ t.pick }}" role="tab" style="display:flex; align-items:center; gap:6px; height:46px; padding:0 10px; margin-bottom:-1px; border:0; border-bottom:2px solid {{ t.line }}; background:none; cursor:pointer; font-size:13px; color:{{ t.fg }}; font-weight:{{ t.fw }}; white-space:nowrap">{{ t.l }}<span style="font-size:11px; color:#7a877c">{{ t.n }}</span></button>
+                    </sc-for>
+                  </div>
+
+                  <sc-if value="{{ d.tabMsg }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex; flex-direction:column; gap:10px; padding:16px; max-height:360px; overflow-y:auto; background:#fbfcf7">
+                      <sc-for list="{{ d.msgs }}" as="m" hint-placeholder-count="2">
+                        <div style="align-self:{{ m.al }}; max-width:86%; display:flex; flex-direction:column; gap:4px; align-items:{{ m.al }}">
+                          <div style="padding:10px 13px; border-radius:14px; background:{{ m.bg }}; color:{{ m.fg }}; border:1px solid {{ m.bd }}; font-size:13px; line-height:1.45; text-wrap:pretty">{{ m.t }}</div>
+                          <span style="font-size:11px; color:#7a877c">{{ m.meta }}</span>
+                        </div>
+                      </sc-for>
+                      <sc-if value="{{ d.noMsgs }}" hint-placeholder-val="{{ false }}"><div style="padding:16px 4px; font-size:13px; color:#5d6b60; text-wrap:pretty">{{ d.noMsgText }}</div></sc-if>
+                    </div>
+                    <sc-if value="{{ d.canMsg }}" hint-placeholder-val="{{ true }}">
+                      <div style="display:flex; flex-direction:column; gap:10px; padding:14px 16px 16px; border-top:1px solid rgba(29,43,32,0.08)">
+                        <div style="display:flex; flex-wrap:wrap; gap:6px">
+                          <sc-for list="{{ d.tpls }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.use }}" style="height:28px; padding:0 10px; border:1px solid rgba(29,43,32,0.14); border-radius:999px; background:#fff; cursor:pointer; font-size:12px; color:#34453a" style-hover="border-color:#1d2b20">{{ x.l }}</button></sc-for>
+                        </div>
+                        <textarea value="{{ d.msgT }}" onChange="{{ d.onMsgT }}" rows="2" placeholder="Message au citoyen" style="width:100%; padding:10px 12px; border:1px solid rgba(29,43,32,0.18); border-radius:12px; background:#fff; font-size:13px; line-height:1.45; resize:vertical; outline:none"></textarea>
+                        <div style="display:flex; align-items:center; gap:8px">
+                          <div style="display:flex; gap:3px; padding:3px; border:1px solid rgba(29,43,32,0.14); border-radius:999px">
+                            <sc-for list="{{ d.msgChs }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.pick }}" style="height:28px; padding:0 12px; border:0; border-radius:999px; background:{{ c.bg }}; color:{{ c.fg }}; cursor:pointer; font-size:12px">{{ c.l }}</button></sc-for>
+                          </div>
+                          <span style="font-size:11px; color:#7a877c">{{ d.msgCount }}</span>
+                          <button onClick="{{ d.send }}" style="margin-left:auto; display:flex; align-items:center; gap:6px; height:36px; padding:0 14px 0 12px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; cursor:pointer; font-size:13px; opacity:{{ d.sendOp }}"><span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden">send</span>Envoyer</button>
+                        </div>
+                      </div>
+                    </sc-if>
+                  </sc-if>
+
+                  <sc-if value="{{ d.tabNotes }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex; flex-direction:column; gap:10px; padding:16px 16px 6px">
+                      <textarea value="{{ d.noteT }}" onChange="{{ d.onNoteT }}" rows="2" placeholder="Note visible uniquement par l'équipe de gestion" style="width:100%; padding:10px 12px; border:1px solid rgba(29,43,32,0.18); border-radius:12px; background:#fff; font-size:13px; line-height:1.45; resize:vertical; outline:none"></textarea>
+                      <button onClick="{{ d.addNote }}" style="align-self:flex-end; display:flex; align-items:center; gap:6px; height:34px; padding:0 14px 0 10px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px; opacity:{{ d.noteOp }}"><span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden">edit_note</span>Ajouter la note</button>
+                    </div>
+                    <div style="padding:0 16px 10px">
+                      <sc-for list="{{ d.notes }}" as="n" hint-placeholder-count="0">
+                        <div style="display:grid; grid-template-columns:32px minmax(0,1fr); gap:10px; padding:12px 0; border-top:1px solid rgba(29,43,32,0.08)">
+                          <span style="width:32px; height:32px; border-radius:50%; background:#f2f5ea; color:#2f5a3c; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600">{{ n.ini }}</span>
+                          <div style="display:flex; flex-direction:column; gap:3px; min-width:0"><span style="font-size:12px; color:#5d6b60"><strong style="font-weight:600; color:#1d2b20">{{ n.who }}</strong> · {{ n.when }}</span><span style="font-size:13px; line-height:1.45; text-wrap:pretty">{{ n.t }}</span></div>
+                        </div>
+                      </sc-for>
+                      <sc-if value="{{ d.noNotes }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 0; border-top:1px solid rgba(29,43,32,0.08); font-size:13px; color:#5d6b60">Aucune note interne.</div></sc-if>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ d.tabHist }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:10px 16px 14px">
+                      <sc-for list="{{ d.hist }}" as="h" hint-placeholder-count="4">
+                        <div style="display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px">
+                          <div style="display:flex; flex-direction:column; align-items:center">
+                            <span style="width:32px; height:32px; flex:none; border-radius:50%; background:{{ h.bg }}; color:{{ h.fg }}; display:flex; align-items:center; justify-content:center"><span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden">{{ h.i }}</span></span>
+                            <span style="flex:1; width:1px; min-height:12px; background:{{ h.line }}"></span>
+                          </div>
+                          <div style="display:flex; flex-direction:column; gap:3px; padding:6px 0 16px; min-width:0">
+                            <span style="font-size:13px; line-height:1.45; text-wrap:pretty"><strong style="font-weight:600">{{ h.who }}</strong> {{ h.what }}</span>
+                            <span style="font-size:12px; color:#7a877c">{{ h.when }}</span>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </section>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ rejOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeRej }}" style="position:fixed; inset:0; z-index:80; background:rgba(29,43,32,0.35); display:flex; align-items:center; justify-content:center; padding:24px">
+      <div onClick="{{ stop }}" role="dialog" aria-label="Rejeter" style="width:520px; max-width:100%; max-height:100%; overflow-y:auto; padding:26px 28px; background:#fff; border-radius:20px; box-shadow:0 30px 80px -20px rgba(29,43,32,0.45); display:flex; flex-direction:column; gap:16px">
+        <div>
+          <div style="font-family:'Newsreader',serif; font-size:28px; line-height:1.1">{{ rej.title }}</div>
+          <div style="margin-top:6px; font-size:13px; color:#5d6b60">Le motif est conservé dans l'historique et peut être envoyé au citoyen.</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px">
+          <sc-for list="{{ rej.motifs }}" as="m" hint-placeholder-count="6">
+            <button onClick="{{ m.pick }}" style="display:flex; align-items:center; gap:10px; min-height:42px; padding:0 14px; border:1px solid {{ m.bd }}; border-radius:12px; background:{{ m.bg }}; cursor:pointer; text-align:left; font-size:14px">
+              <span style="width:16px; height:16px; flex:none; border-radius:50%; border:1.5px solid {{ m.dotBd }}; background:{{ m.dot }}; box-shadow:inset 0 0 0 3px #fff"></span>{{ m.l }}
+            </button>
+          </sc-for>
+        </div>
+        <textarea value="{{ rej.comment }}" onChange="{{ rej.onComment }}" rows="2" placeholder="Précision (facultatif)" style="width:100%; padding:10px 12px; border:1px solid rgba(29,43,32,0.18); border-radius:12px; font-size:14px; line-height:1.45; resize:vertical; outline:none"></textarea>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; opacity:{{ rej.notifyOp }}"><input type="checkbox" checked="{{ rej.notify }}" disabled="{{ rej.notifyOff }}" onChange="{{ rej.onNotify }}" style="width:16px; height:16px; accent-color:#2f5a3c">{{ rej.notifyL }}</label>
+        <div style="display:flex; justify-content:flex-end; gap:8px">
+          <button onClick="{{ closeRej }}" style="height:42px; padding:0 18px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:14px">Annuler</button>
+          <button onClick="{{ rej.confirm }}" style="display:flex; align-items:center; gap:8px; height:42px; padding:0 18px 0 14px; border:0; border-radius:999px; background:#a14a26; color:#fbfcf7; cursor:pointer; font-size:14px; font-weight:500; opacity:{{ rej.op }}"><span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">block</span>Rejeter</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:90; display:flex; align-items:center; gap:14px; max-width:calc(100vw - 32px); padding:12px 12px 12px 18px; border-radius:14px; background:#1d2b20; color:#fbfcf7; font-size:14px; box-shadow:0 18px 50px -12px rgba(29,43,32,0.5)">
+      <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; color:#c9d3b8; flex:none">check</span>
+      <span>{{ toastT }}</span>
+      <sc-if value="{{ toastHasA }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toastA }}" style="height:32px; padding:0 12px; border:0; border-radius:999px; background:#e6ecd6; color:#1d2b20; cursor:pointer; font-size:13px; font-weight:500; white-space:nowrap">{{ toastAL }}</button></sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:1400},&quot;role&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Administrateur&quot;,&quot;Superviseur&quot;,&quot;Agent de vérification&quot;],&quot;default&quot;:&quot;Administrateur&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;perimeter&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;all&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;go&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(page: string) =&gt; void&quot;},&quot;newReq&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;number&quot;},&quot;openReq&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;{ c: string, n: number }&quot;}}">
+const FPD = window.FP_DATA || (() => { try { const x = new XMLHttpRequest(); x.open("GET", encodeURI("./App - Donnees.js"), false); x.send(); (0, eval)(x.responseText); } catch (e) {} return window.FP_DATA; })();
+const { TEAMS, ZONES, teamOf, TYPES, TYW, CH, CHW, NCH, QTY, QTYL, COND, PLACES, NAMES, DESC, REJECT, STEPS, OPEN_ST, STC, HOT, W, NOW, H, MO, DY, hm, fDate, fDay, dayDiff, fShort, rel, dur, norm, ini, rng, pickW, hash, secPos, distM, fDist, BASE, BY } = FPD;
+const LS = "fasoplast-inbox";
+const P = (bg, fg, bd) => ({ bg, fg, bd });
+const PRIMARY = P("#1d2b20", "#fbfcf7", "#1d2b20"), SECOND = P("#fff", "#1d2b20", "rgba(29,43,32,0.18)"), DANGER = P("#fff", "#a14a26", "rgba(161,74,38,0.35)");
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) {}
+    this.state = {
+      tab: saved.tab || (p.role === "Agent de vérification" ? "Nouveau" : "open"),
+      q: "", fUrg: "", fType: "", fSec: "", fPer: "all", fUn: false, sort: "prio", limit: 30, sel: {}, hover: null, menu: null,
+      detail: null, dtab: "msgs", panel: null, cmp: null, rej: null, aff: null, clo: null, msgT: "", msgCh: "SMS", noteT: "",
+      nf: null, ov: saved.ov || {}, created: saved.created || [], photos: {}, toast: null
+    };
+    this.mapRef = React.createRef();
+    this.stop = e => e.stopPropagation();
+  }
+  componentDidMount() {
+    this.onMsg = e => { if (e.data && e.data.fp === "map-ready") { this.sent = null; this.pushMap(); } };
+    window.addEventListener("message", this.onMsg);
+    this.onKey = e => {
+      if (e.key !== "Escape") return;
+      const s = this.state;
+      if (s.rej) this.setState({ rej: null }); else if (s.menu) this.setState({ menu: null }); else if (s.cmp) this.setState({ cmp: null });
+      else if (s.panel) this.setState({ panel: null }); else if (s.detail) this.closeDetail(); else if (s.nf) this.setState({ nf: null });
+    };
+    window.addEventListener("keydown", this.onKey);
+    this.onScroll = () => { if (this.state.menu) this.setState({ menu: null }); };
+    window.addEventListener("scroll", this.onScroll, true);
+    this.checkReq();
+  }
+  componentDidUpdate() { this.checkReq(); this.pushMap(); }
+  componentWillUnmount() { window.removeEventListener("message", this.onMsg); window.removeEventListener("keydown", this.onKey); window.removeEventListener("scroll", this.onScroll, true); clearTimeout(this.tt); }
+  checkReq() {
+    const w = window, nr = this.props.newReq, orq = this.props.openReq;
+    if (nr && w.__fpNewSeen !== nr) { w.__fpNewSeen = nr; this.openNew(); }
+    if (orq && orq.n && w.__fpOpenSeen !== orq.n) { w.__fpOpenSeen = orq.n; this.openDetail(orq.c); }
+  }
+  pushMap() {
+    const f = this.mapRef.current;
+    if (!f || !f.contentWindow || !this.mapData) return;
+    const k = JSON.stringify(this.mapData);
+    if (k === this.sent) return;
+    this.sent = k; f.contentWindow.postMessage(this.mapData, "*");
+  }
+  save(patch) {
+    try {
+      const cur = JSON.parse(localStorage.getItem(LS) || "{}");
+      if (patch.created) patch = { ...patch, created: patch.created.map(c => ({ ...c, imgs: undefined })) };
+      localStorage.setItem(LS, JSON.stringify({ ...cur, ...patch }));
+    } catch (e) {}
+  }
+  toast(t, aL, a) {
+    const id = Date.now(); clearTimeout(this.tt);
+    this.setState({ toast: { t, aL, a, id } });
+    this.tt = setTimeout(() => this.setState(s => s.toast && s.toast.id === id ? { toast: null } : null), 4500);
+  }
+  base(c) { return BY[c] || this.state.created.find(x => x.c === c); }
+  merge(b) {
+    const o = this.state.ov[b.c] || {}, r = { ...b, ...o };
+    r.age = b.at ? Math.max(0, (Date.now() - b.at) / H) : b.age;
+    r.open = OPEN_ST.includes(r.st); r.late = r.open && r.age > 48;
+    return r;
+  }
+  all() { return [...this.state.created, ...BASE].map(b => this.merge(b)); }
+  rec(c) { const b = this.base(c); return b ? this.merge(b) : null; }
+  patch(c, p, ev, msg) {
+    this.setState(s => {
+      const o = s.ov[c] || {}, n = { ...o, ...p };
+      if (ev) n.ev = [...(o.ev || []), { at: Date.now(), what: ev[0], i: ev[1] }];
+      if (msg) n.msgs = [...(o.msgs || []), { at: Date.now(), ch: msg.ch || "SMS", t: msg.t }];
+      const ov = { ...s.ov, [c]: n };
+      this.save({ ov });
+      return { ov };
+    });
+  }
+  canNotify(r) { return r && !r.anon && !!r.tel; }
+
+  validate(c, quiet) { this.patch(c, { st: "Vérifié" }, ["a validé le signalement", "fact_check"]); if (!quiet) this.toast(c + " validé", "Affecter", () => this.openDetail(c, "assign")); }
+  assign(c, f) {
+    const r = this.rec(c), t = TEAMS[f.team], iv = new Date(f.date + "T" + f.time).getTime(), notify = f.notify && this.canNotify(r);
+    const re = r.st === "Affecté";
+    this.patch(c, { st: "Affecté", team: f.team, iv, brief: f.note || r.brief }, [(re ? "a replanifié l'intervention de " : "a affecté le signalement à ") + t.n + ", " + fDay(iv) + (f.note ? ". Consigne : " + f.note : ""), "person_add"],
+      notify ? { t: "FasoPlast : une équipe (" + t.n + ") interviendra " + fShort(iv) + " pour votre signalement " + c + "." } : null);
+    this.setState({ panel: null }); this.toast(c + (re ? " replanifié" : " affecté à " + t.n));
+  }
+  start(c) { this.patch(c, { st: "En cours" }, ["a marqué l'intervention en cours", "play_arrow"]); this.toast(c + " en cours"); }
+  closeRep(c, f) {
+    const r = this.rec(c), notify = f.notify && this.canNotify(r);
+    this.patch(c, { st: "Traité", td: r.age, closeNote: f.note }, ["a clôturé le signalement avec photo" + (f.note ? " : " + f.note : ""), "photo_camera"],
+      notify ? { t: "FasoPlast : le problème signalé (" + c + ") a été traité. Merci pour votre signalement." } : null);
+    this.setState(s => ({ panel: null, clo: null, photos: { ...s.photos, [c]: f.photo } })); this.toast(c + " clôturé");
+  }
+  reopen(c) { const r = this.rec(c); this.patch(c, { st: r.team != null ? "Affecté" : "Vérifié", rej: null, td: null }, ["a rouvert le signalement", "replay"]); this.toast(c + " rouvert"); }
+  reject(codes, f) {
+    codes.forEach(c => {
+      const r = this.rec(c), notify = f.notify && this.canNotify(r);
+      this.patch(c, { st: "Rejeté", rej: f.motif }, ["a rejeté le signalement : " + f.motif + (f.comment ? " (" + f.comment + ")" : ""), "block"],
+        notify ? { t: "FasoPlast : votre signalement " + c + " n'a pas été retenu. Motif : " + f.motif.toLowerCase() + "." } : null);
+    });
+    this.setState({ rej: null, sel: {} }); this.toast(codes.length > 1 ? codes.length + " signalements rejetés" : codes[0] + " rejeté");
+  }
+  mergeInto(from, into) {
+    this.patch(from, { st: "Fusionné", into, dup: null }, ["a fusionné ce signalement dans " + into, "call_merge"]);
+    this.patch(into, {}, ["a rattaché le doublon " + from, "call_merge"]);
+    this.setState({ cmp: null, detail: into }); this.toast(from + " fusionné dans " + into);
+  }
+  notDup(c) { this.patch(c, { dup: null }, ["a indiqué que ce n'est pas un doublon", "check"]); this.setState({ cmp: null }); }
+  setUrgent(c, v) { this.patch(c, { urgent: v }, [v ? "a marqué le signalement urgent" : "a retiré l'urgence", "warning"]); }
+  setType(c, ty) { const r = this.rec(c); this.patch(c, { ty }, ["a changé le type : " + TYPES[r.ty] + " → " + TYPES[ty], "edit_note"]); }
+  defaultAff(r) {
+    const d = new Date(NOW); d.setDate(d.getDate() + 1);
+    const iv = r.iv ? new Date(r.iv) : null, ds = x => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+    return { team: r.team != null ? r.team : teamOf(r.s), date: ds(iv || d), time: iv ? String(iv.getHours()).padStart(2, "0") + ":" + String(iv.getMinutes()).padStart(2, "0") : "08:00", note: "", notify: true };
+  }
+  openDetail(c, panel) {
+    const r = this.rec(c); if (!r) return;
+    this.setState({ detail: c, menu: null, cmp: null, dtab: "msgs", msgT: "", noteT: "", panel: panel || null, aff: this.defaultAff(r), clo: { photo: null, note: "", notify: true } });
+  }
+  closeDetail() { this.setState({ detail: null, panel: null, cmp: null }); }
+  openReject(codes) { const one = codes.length === 1 ? this.rec(codes[0]) : null; this.setState({ menu: null, rej: { codes, motif: null, comment: "", notify: codes.some(c => this.canNotify(this.rec(c))) } }); }
+  openNew() { this.setState({ menu: null, nf: { ch: 0, anon: false, name: "", tel: "", ty: null, s: "", pl: "", urg: false, qty: 1, desc: "", imgs: [], verified: true, err: {} } }); }
+  setNf(p) { this.setState(s => ({ nf: { ...s.nf, ...p } })); }
+  submitNew() {
+    const s = this.state, f = s.nf, err = {};
+    if (f.ty == null) err.ty = 1;
+    if (!f.s) err.s = 1;
+    if (!f.anon && !/^[\d\s+]{8,}$/.test(f.tel.trim())) err.tel = 1;
+    if (Object.keys(err).length) { this.setNf({ err }); return; }
+    const used = new Set([...BASE.map(b => b.c), ...s.created.map(b => b.c)]); let n = 2522; while (used.has("FP-" + n)) n++;
+    const c = "FP-" + n, sec = +f.s, [la, ln] = secPos(sec), q = rng(hash(c));
+    const rec = { c, ty: f.ty, s: sec, pl: f.pl.trim() || "lieu à préciser", ch: NCH[f.ch], anon: f.anon, name: f.anon ? "" : (f.name.trim() || "Citoyen"), tel: f.anon ? "" : f.tel.trim(), desc: f.desc.trim() || "Signalement reçu par " + CH[NCH[f.ch]][0].toLowerCase() + ".", qty: f.qty, cond: 0, urgent: f.urg, ph: f.imgs.length, imgs: f.imgs, at: Date.now(), st: f.verified ? "Vérifié" : "Nouveau", team: null, lat: la + (q() - 0.5) * 0.004, lng: ln + (q() - 0.5) * 0.004, byOp: true };
+    const created = [rec, ...s.created];
+    this.setState({ created, nf: null, photosIn: { ...(s.photosIn || {}), [c]: f.imgs } });
+    this.save({ created });
+    this.toast(c + " enregistré", "Ouvrir la fiche", () => this.openDetail(c));
+  }
+  readFile(e, cb) { const fl = e.target.files && e.target.files[0]; if (!fl) return; const rd = new FileReader(); rd.onload = () => cb(rd.result); rd.readAsDataURL(fl); e.target.value = ""; }
+
+  history(r) {
+    const b = this.base(r.c), o = this.state.ov[r.c] || {}, out = [], tn = b.team != null ? TEAMS[b.team].n : "", age = r.age;
+    if (b.byOp) out.push({ h: age, who: "Yasmina ADJALLAH", what: "a saisi le signalement (" + CH[b.ch][0].toLowerCase() + ")", i: CH[b.ch][1] });
+    else out.push({ h: age, who: b.anon ? "Citoyen anonyme" : b.name, what: "a envoyé le signalement par " + CH[b.ch][0], i: CH[b.ch][1] });
+    const k = STEPS.indexOf(b.st);
+    if (b.byOp && b.st === "Vérifié") out.push({ h: age, who: "Yasmina ADJALLAH", what: "a vérifié pendant l'échange", i: "fact_check" });
+    else if (k >= 1 || b.st === "Rejeté") out.push({ h: age * 0.9, who: "Issouf TRAORÉ", what: "a validé le signalement", i: "fact_check" });
+    if (k >= 2) out.push({ h: age * 0.75, who: "Awa SANOU", what: "a affecté le signalement à " + tn + (b.iv ? ", " + fDay(b.iv) : ""), i: "person_add" });
+    if (k >= 3) out.push({ h: b.st === "Traité" ? Math.max(age - b.td + 1, age * 0.4) : age * 0.5, who: tn, what: "a démarré l'intervention", i: "play_arrow" });
+    if (b.st === "Traité") out.push({ h: age - b.td, who: tn, what: "a clôturé le signalement avec photo", i: "photo_camera" });
+    if (b.st === "Rejeté") out.push({ h: age * 0.8, who: "Issouf TRAORÉ", what: "a rejeté le signalement : " + b.rej, i: "block" });
+    if (b.st === "Fusionné") out.push({ h: age * 0.85, who: "Issouf TRAORÉ", what: "a fusionné ce signalement dans " + b.into, i: "call_merge" });
+    (o.ev || []).forEach(e => out.push({ h: (Date.now() - e.at) / H, who: "Vous", what: e.what, i: e.i, me: true }));
+    return out.sort((x, y) => x.h - y.h);
+  }
+  messages(r) {
+    const b = this.base(r.c), o = this.state.ov[r.c] || {}, out = [];
+    if (!b.anon && b.tel) {
+      if (b.ch === 1 || b.ch === 2) out.push({ h: r.age, out: false, ch: CH[b.ch][0], t: b.desc });
+      out.push({ h: Math.max(0, r.age - 0.02), out: true, ch: b.ch === 2 ? "WhatsApp" : "SMS", t: "FasoPlast : signalement reçu, code de suivi " + r.c + ". Merci, nous vérifions.", auto: true });
+      if (b.st === "Traité") out.push({ h: r.age - b.td, out: true, ch: "SMS", t: "FasoPlast : le problème signalé (" + r.c + ") a été traité. Merci pour votre signalement.", auto: true });
+    }
+    (o.msgs || []).forEach(m => out.push({ h: (Date.now() - m.at) / H, out: true, ch: m.ch, t: m.t, me: true }));
+    return out.sort((x, y) => y.h - x.h);
+  }
+  notes(r) {
+    const o = this.state.ov[r.c] || {}, base = r.c === "FP-2477" ? [{ h: 30, who: "Awa SANOU", t: "Accès difficile au bord du Houet, prévoir une brouette et des gants." }] : [];
+    return [...base, ...(o.notes || []).map(n => ({ h: (Date.now() - n.at) / H, who: "Yasmina ADJALLAH", t: n.t }))].sort((x, y) => x.h - y.h);
+  }
+
+  menuItems(r, agent) {
+    const it = [], add = (l, i, run, fg) => it.push({ btn: true, sep: false, l, i, run: e => { e.stopPropagation(); this.setState({ menu: null }); run(); }, fg: fg || "#1d2b20" });
+    add("Ouvrir la fiche", "open_in_full", () => this.openDetail(r.c));
+    if (r.st === "Nouveau") add("Valider", "fact_check", () => this.validate(r.c));
+    if (!agent && r.st === "Vérifié") add("Affecter à " + TEAMS[teamOf(r.s)].n, "person_add", () => this.openDetail(r.c, "assign"));
+    if (r.dup && this.rec(r.dup) && r.open) add("Comparer avec " + r.dup, "call_merge", () => { this.openDetail(r.c); this.setState({ cmp: r.dup }); });
+    if (!agent && r.open) add(r.urgent ? "Retirer l'urgence" : "Marquer urgent", "warning", () => this.setUrgent(r.c, !r.urgent));
+    if (!agent && !r.anon && r.tel) add("Écrire au citoyen", "sms", () => { this.openDetail(r.c); });
+    add("Copier le code", "content_copy", () => { try { navigator.clipboard.writeText(r.c); } catch (e) {} this.toast(r.c + " copié"); });
+    const tail = [];
+    if (r.st === "Nouveau" || r.st === "Vérifié") tail.push(["Rejeter…", "block", () => this.openReject([r.c]), "#a14a26"]);
+    if (!agent && (r.st === "Traité" || r.st === "Rejeté")) tail.push(["Rouvrir", "replay", () => this.reopen(r.c)]);
+    if (tail.length) { it.push({ sep: true, btn: false }); tail.forEach(t => add(...t)); }
+    return it;
+  }
+
+  renderVals() {
+    const s = this.state, role = this.props.role || "Administrateur", agent = role === "Agent de vérification";
+    const per = this.props.perimeter || "all";
+    let inScope = () => true, scopeLabel = "Toute la commune · 33 secteurs";
+    if (per in ZONES) { const t = TEAMS[ZONES[per]]; inScope = x => x >= t.a && x <= t.b; scopeLabel = "Secteurs " + t.a + " à " + t.b + " · " + t.n; }
+    else if (/^s\d+$/.test(per)) { const n = +per.slice(1); inScope = x => x === n; scopeLabel = "Secteur " + n + " · " + TEAMS[teamOf(n)].n; }
+    const all = this.all(), by = Object.fromEntries(all.map(r => [r.c, r]));
+    const dupsOf = c => all.filter(x => x.dup === c && x.st !== "Fusionné" && x.st !== "Rejeté");
+    const qn = norm(s.q.trim());
+    const perMax = { today: 10.34, d7: 168, d30: 720 }[s.fPer];
+    const filt = all.filter(r => inScope(r.s)
+      && (!s.fUrg || (s.fUrg === "u" ? r.urgent : !r.urgent))
+      && (s.fType === "" || r.ty === +s.fType)
+      && (!s.fSec || r.s === +s.fSec)
+      && (!perMax || r.age <= perMax)
+      && (!s.fUn || (r.open && r.team == null))
+      && (!qn || norm(r.c + " " + TYPES[r.ty] + " secteur " + r.s + " " + r.pl + " " + (r.anon ? "" : r.name + " " + r.tel)).includes(qn)));
+    const TABS = [["open", "Ouverts", r => r.open], ["Nouveau", "Nouveaux"], ["Vérifié", "Vérifiés"], ["Affecté", "Affectés"], ["En cours", "En cours"], ["Traité", "Traités"], ["closed", "Rejetés et fusionnés", r => r.st === "Rejeté" || r.st === "Fusionné"], ["all", "Tous", () => true]];
+    const tabFn = k => { const t = TABS.find(x => x[0] === k) || TABS[0]; return t[2] || (r => r.st === t[0]); };
+    const resetSel = { sel: {}, limit: 30, menu: null };
+    const tabs = TABS.map(([k, l]) => { const on = k === s.tab, n = filt.filter(tabFn(k)).length; return { l, n, line: on ? "#1d2b20" : "transparent", fg: on ? "#1d2b20" : "#5d6b60", fw: on ? 600 : 400, cbg: on ? "#1d2b20" : k === "Nouveau" && n ? "#f7ece5" : "#eef1e6", cfg: on ? "#fbfcf7" : k === "Nouveau" && n ? "#a14a26" : "#5d6b60", pick: () => { this.setState({ tab: k, ...resetSel }); this.save({ tab: k }); } }; });
+    const score = r => (r.urgent ? 400 : 0) + (r.late ? 300 : 0) + (r.st === "Vérifié" ? 220 : 0) + (r.st === "Nouveau" ? 180 : 0) + (r.dup ? 60 : 0) + (r.open ? 100 : 0) + Math.min(r.age, 99) * (r.open ? 1 : -0.01);
+    const sorters = { prio: (a, b) => score(b) - score(a), recent: (a, b) => a.age - b.age, old: (a, b) => b.age - a.age, sec: (a, b) => a.s - b.s || a.age - b.age };
+    const list = filt.filter(tabFn(s.tab)).sort(sorters[s.sort] || sorters.prio);
+    const shown = list.slice(0, s.limit);
+    const selCodes = Object.keys(s.sel).filter(c => s.sel[c] && by[c]);
+    const allSel = shown.length > 0 && shown.every(r => s.sel[r.c]), someSel = shown.some(r => s.sel[r.c]);
+    const sf = (k, v) => this.setState({ [k]: v, ...resetSel });
+
+    const rows = shown.map(r => {
+      const sel = !!s.sel[r.c], hov = s.hover === r.c || (s.menu && s.menu.c === r.c), c = STC[r.st], t = r.team != null ? TEAMS[r.team] : null;
+      const dps = dupsOf(r.c).length;
+      let dl = "—", dlC = "#7a877c", dlW = 400, showBar = false, barW = "0%", barC = "#2f5a3c";
+      if (r.open) { showBar = true; barW = Math.min(100, r.age / 48 * 100) + "%"; if (r.late) { dl = "Retard · " + dur(r.age); dlC = "#a14a26"; dlW = 600; barC = "#b85a32"; } else { dl = dur(r.age) + " sur 48 h"; dlC = "#34453a"; barC = r.age > 36 ? "#c08a1e" : "#2f5a3c"; } }
+      else if (r.st === "Traité") { dl = "Traité en " + dur(r.td); dlC = r.td > 48 ? "#a14a26" : "#2f5a3c"; }
+      const rt = NOW - r.age * H;
+      const [team, teamSub, teamC, teamW] = r.st === "Nouveau" ? ["À vérifier", "", "#7a877c", 400]
+        : r.st === "Vérifié" ? ["Non affecté", "Proposé : " + TEAMS[teamOf(r.s)].n, "#7d6216", 500]
+        : r.st === "Affecté" ? [t.n, "prévu " + (r.iv ? fShort(r.iv) : ""), "#1d2b20", 400]
+        : r.st === "En cours" ? [t.n, "Tél. " + t.tel, "#1d2b20", 400]
+        : r.st === "Traité" ? [t ? t.n : "—", "clôturé avec photo", "#1d2b20", 400]
+        : r.st === "Rejeté" ? ["—", r.rej || "", "#7a877c", 400]
+        : ["—", "dans " + r.into, "#7a877c", 400];
+      return {
+        code: r.c, chI: CH[r.ch][1], chL: CH[r.ch][0], type: TYPES[r.ty], place: "Secteur " + r.s + " · " + r.pl, urgent: !!r.urgent && r.open,
+        hasDup: r.open && (!!(r.dup && by[r.dup]) || dps > 0), dupL: r.dup && by[r.dup] ? "Doublon possible" : dps + " doublon" + (dps > 1 ? "s" : "") + " possible" + (dps > 1 ? "s" : ""),
+        recv: r.age < 24 ? rel(r.age) : new Date(rt).getDate() + " " + MO[new Date(rt).getMonth()], recvSub: "à " + hm(new Date(rt)),
+        dl, dlC, dlW, showBar, barW, barC, st: r.st, stBg: c[0], stFg: c[1], stBd: c[2], team, teamSub, teamC, teamW,
+        bg: sel ? "#f2f5ea" : hov ? "#fbfcf7" : "#fff", ckBg: sel ? "#1d2b20" : "#fff", ckBd: sel ? "#1d2b20" : "rgba(29,43,32,0.3)", ckOn: sel ? 1 : 0,
+        moreOp: hov ? 1 : 0, moreBg: s.menu && s.menu.c === r.c ? "#e6ecd6" : "transparent",
+        open: () => this.openDetail(r.c),
+        toggle: e => { e.stopPropagation(); this.setState(st => ({ sel: { ...st.sel, [r.c]: !st.sel[r.c] } })); },
+        enter: () => { if (this.state.hover !== r.c) this.setState({ hover: r.c }); },
+        leave: () => { if (this.state.hover === r.c) this.setState({ hover: null }); },
+        more: e => {
+          e.stopPropagation();
+          const b = e.currentTarget.getBoundingClientRect(), h = 50 + this.menuItems(r, agent).length * 38;
+          const top = b.bottom + 6 + h > window.innerHeight ? Math.max(8, b.top - h - 6) : b.bottom + 6;
+          this.setState({ menu: { c: r.c, top, left: Math.max(8, b.right - 270) } });
+        }
+      };
+    });
+
+    const selRecs = selCodes.map(c => by[c]);
+    const nNew = selRecs.filter(r => r.st === "Nouveau"), nAff = selRecs.filter(r => r.st === "Nouveau" || r.st === "Vérifié"), nRej = selRecs.filter(r => r.st === "Nouveau" || r.st === "Vérifié");
+    const bulk = [];
+    const W1 = P("transparent", "#fbfcf7", "rgba(230,236,214,0.35)");
+    if (nNew.length) bulk.push({ ...W1, i: "fact_check", l: "Valider · " + nNew.length, run: () => { nNew.forEach(r => this.validate(r.c, true)); this.setState({ sel: {} }); this.toast(nNew.length + " signalement" + (nNew.length > 1 ? "s validés" : " validé")); } });
+    if (!agent && nAff.length) bulk.push({ ...W1, i: "person_add", l: "Affecter à l'équipe du secteur · " + nAff.length, run: () => {
+      nAff.forEach(r => { const f = this.defaultAff(r); if (r.st === "Nouveau") this.patch(r.c, { st: "Vérifié" }, ["a validé le signalement", "fact_check"]); const iv = new Date(f.date + "T" + f.time).getTime(); this.patch(r.c, { st: "Affecté", team: f.team, iv }, ["a affecté le signalement à " + TEAMS[f.team].n + ", " + fDay(iv), "person_add"]); });
+      this.setState({ sel: {} }); this.toast(nAff.length + " signalement" + (nAff.length > 1 ? "s affectés" : " affecté") + " pour demain 8 h");
+    } });
+    if (nRej.length) bulk.push({ ...P("transparent", "#f2c2ab", "rgba(242,194,171,0.45)"), i: "block", l: "Rejeter · " + nRej.length, run: () => this.openReject(nRej.map(r => r.c)) });
+
+    const mk = (l, v, opts, on, act) => ({ l, v, opts, on, bd: act ? "#1d2b20" : "rgba(29,43,32,0.16)", bg: act ? "#f2f5ea" : "#fff" });
+    const secs = Array.from({ length: 33 }, (_, i) => i + 1).filter(inScope);
+    const selects = [
+      mk("Urgence", s.fUrg, [{ v: "", l: "Toutes urgences" }, { v: "u", l: "Urgents" }, { v: "n", l: "Non urgents" }], e => sf("fUrg", e.target.value), !!s.fUrg),
+      mk("Type", s.fType, [{ v: "", l: "Tous les types" }, ...TYPES.map((t, i) => ({ v: String(i), l: t }))], e => sf("fType", e.target.value), s.fType !== ""),
+      mk("Secteur", s.fSec, [{ v: "", l: secs.length > 1 ? "Tous les secteurs" : "Secteur " + secs[0] }, ...(secs.length > 1 ? secs.map(n => ({ v: String(n), l: "Secteur " + n })) : [])], e => sf("fSec", e.target.value), !!s.fSec),
+      mk("Période", s.fPer, [{ v: "all", l: "Toute période" }, { v: "today", l: "Aujourd'hui" }, { v: "d7", l: "7 derniers jours" }, { v: "d30", l: "30 derniers jours" }], e => sf("fPer", e.target.value), s.fPer !== "all")
+    ];
+    const hasFilters = !!(s.q || s.fUrg || s.fType !== "" || s.fSec || s.fPer !== "all" || s.fUn);
+
+    let menuVals = { menuOpen: false, menuItems: [], menuTop: "0px", menuLeft: "0px", menuCode: "" };
+    if (s.menu && by[s.menu.c]) menuVals = { menuOpen: true, menuItems: this.menuItems(by[s.menu.c], agent), menuTop: s.menu.top + "px", menuLeft: s.menu.left + "px", menuCode: s.menu.c };
+
+    this.mapData = null;
+    const detailVals = s.detail && by[s.detail] ? this.detailVals(by[s.detail], all, by, agent, dupsOf) : { dOpen: false, d: {}, bodyMain: false, bodyCompare: false, pAssign: false, pClose: false, aff: {}, clo: {}, cmp: {} };
+
+    let rejVals = { rejOpen: false, rej: {} };
+    if (s.rej) {
+      const R = s.rej, any = R.codes.some(c => this.canNotify(by[c])), up = p => this.setState(st => ({ rej: { ...st.rej, ...p } }));
+      rejVals = { rejOpen: true, rej: {
+        title: R.codes.length > 1 ? "Rejeter " + R.codes.length + " signalements" : "Rejeter " + R.codes[0],
+        motifs: REJECT.map(m => { const on = R.motif === m; return { l: m, pick: () => up({ motif: m }), bd: on ? "#1d2b20" : "rgba(29,43,32,0.14)", bg: on ? "#f2f5ea" : "#fff", dot: on ? "#1d2b20" : "#fff", dotBd: on ? "#1d2b20" : "rgba(29,43,32,0.35)" }; }),
+        comment: R.comment, onComment: e => up({ comment: e.target.value }),
+        notify: any && R.notify, notifyOff: !any, notifyOp: any ? 1 : 0.5, onNotify: e => up({ notify: e.target.checked }),
+        notifyL: any ? "Informer le citoyen par SMS" + (R.codes.length > 1 ? " (si numéro connu)" : "") : "Citoyen anonyme : pas de notification possible",
+        op: R.motif ? 1 : 0.4, confirm: () => { if (R.motif) this.reject(R.codes, R); }
+      } };
+    }
+
+    let nfVals = { nfOpen: false, nf: {} };
+    if (s.nf) {
+      const f = s.nf, er = f.err || {}, ch = (on) => on ? { bg: "#1d2b20", fg: "#fbfcf7", bd: "#1d2b20" } : { bg: "#fff", fg: "#1d2b20", bd: "rgba(29,43,32,0.18)" };
+      const sims = f.s ? all.filter(r => r.open && r.s === +f.s).sort((a, b) => (b.ty === f.ty) - (a.ty === f.ty) || a.age - b.age).slice(0, 6) : [];
+      nfVals = { nfOpen: true, nf: {
+        chans: NCH.map((ci, i) => ({ l: CH[ci][0], i: CH[ci][1], ...ch(f.ch === i), pick: () => this.setNf({ ch: i }) })),
+        anon: f.anon, notAnon: !f.anon, onAnon: e => this.setNf({ anon: e.target.checked, err: { ...er, tel: 0 } }),
+        name: f.name, onName: e => this.setNf({ name: e.target.value }), tel: f.tel, onTel: e => this.setNf({ tel: e.target.value, err: { ...er, tel: 0 } }),
+        telBd: er.tel ? "#a14a26" : "rgba(29,43,32,0.18)", errTel: !!er.tel,
+        types: TYPES.map((t, i) => ({ l: t, ...ch(f.ty === i), pick: () => this.setNf({ ty: i, err: { ...er, ty: 0 } }) })), errTy: !!er.ty,
+        s: f.s, onSec: e => this.setNf({ s: e.target.value, err: { ...er, s: 0 } }), secBd: er.s ? "#a14a26" : "rgba(29,43,32,0.18)", errS: !!er.s,
+        secOpts: [{ v: "", l: "Secteur *" }, ...Array.from({ length: 33 }, (_, i) => ({ v: String(i + 1), l: "Secteur " + (i + 1) }))],
+        pl: f.pl, onPl: e => this.setNf({ pl: e.target.value }),
+        urgs: [["Normal", false], ["Urgent", true]].map(([l, v]) => ({ l, bg: f.urg === v ? (v ? "#b85a32" : "#1d2b20") : "transparent", fg: f.urg === v ? "#fbfcf7" : "#34453a", pick: () => this.setNf({ urg: v }) })),
+        qtys: QTY.map((l, i) => ({ l, bg: f.qty === i ? "#1d2b20" : "transparent", fg: f.qty === i ? "#fbfcf7" : "#34453a", pick: () => this.setNf({ qty: i }) })),
+        desc: f.desc, onDesc: e => this.setNf({ desc: e.target.value }),
+        photos: f.imgs.map((src, i) => ({ src, remove: () => this.setNf({ imgs: f.imgs.filter((_, j) => j !== i) }) })),
+        canPhoto: f.imgs.length < 3, onPhoto: e => this.readFile(e, d => this.setState(st => ({ nf: { ...st.nf, imgs: [...st.nf.imgs, d].slice(0, 3) } }))),
+        simSub: !f.s ? "Choisissez un secteur pour voir les signalements ouverts à proximité." : sims.length ? "Signalements ouverts dans le secteur " + f.s + (f.ty != null ? ", même type en premier" : "") + "." : "Aucun signalement ouvert dans le secteur " + f.s + ".",
+        sims: sims.map(r => ({ code: r.c, st: r.st, stBg: STC[r.st][0] === "#fff" ? "#f2f5ea" : STC[r.st][0], stFg: STC[r.st][1], l: TYPES[r.ty] + " · " + r.pl, fw: r.ty === f.ty ? 600 : 400, sub: CH[r.ch][0] + " · " + rel(r.age), open: () => this.openDetail(r.c) })),
+        verified: f.verified, onVerified: e => this.setNf({ verified: e.target.checked }),
+        submit: () => this.submitNew()
+      } };
+    }
+
+    return {
+      scopeLabel, tabs, selects, sort: s.sort,
+      sortOpts: [{ v: "prio", l: "Trier : priorité" }, { v: "recent", l: "Plus récents" }, { v: "old", l: "Plus anciens" }, { v: "sec", l: "Par secteur" }],
+      onSort: e => this.setState({ sort: e.target.value }),
+      q: s.q, onQ: e => this.setState({ q: e.target.value, ...resetSel }),
+      toggleUn: () => sf("fUn", !s.fUn), unBd: s.fUn ? "#1d2b20" : "rgba(29,43,32,0.16)", unBg: s.fUn ? "#1d2b20" : "#fff", unFg: s.fUn ? "#fbfcf7" : "#1d2b20",
+      hasFilters, resetFilters: () => this.setState({ q: "", fUrg: "", fType: "", fSec: "", fPer: "all", fUn: false, ...resetSel }),
+      countLabel: list.length + " signalement" + (list.length > 1 ? "s" : ""),
+      rows, empty: !rows.length, hasMore: list.length > s.limit, moreLabel: "Afficher plus · " + (list.length - s.limit) + " restants", showMore: () => this.setState({ limit: s.limit + 30 }),
+      anySel: selCodes.length > 0, selLabel: selCodes.length + " sélectionné" + (selCodes.length > 1 ? "s" : ""), bulk, clearSel: () => this.setState({ sel: {} }),
+      toggleAll: () => this.setState(st => { const sel = { ...st.sel }; shown.forEach(r => { sel[r.c] = !allSel; }); return { sel }; }),
+      allBg: allSel || someSel ? "#1d2b20" : "#fff", allBd: allSel || someSel ? "#1d2b20" : "rgba(29,43,32,0.3)", allOn: allSel || someSel ? 1 : 0, allIcon: allSel ? "check" : "remove",
+      ...menuVals, closeMenu: () => this.setState({ menu: null }),
+      openNew: () => this.openNew(), closeNew: () => this.setState({ nf: null }), ...nfVals,
+      ...detailVals, closeDetail: () => this.closeDetail(), closePanel: () => this.setState({ panel: null }), mapRef: this.mapRef, stop: this.stop,
+      ...rejVals, closeRej: () => this.setState({ rej: null }),
+      hasToast: !!s.toast, toastT: s.toast ? s.toast.t : "", toastHasA: !!(s.toast && s.toast.a), toastAL: s.toast ? s.toast.aL : "", toastA: () => { const a = s.toast && s.toast.a; this.setState({ toast: null }); if (a) a(); }
+    };
+  }
+
+  detailVals(r, all, by, agent, dupsOf) {
+    const s = this.state, c = STC[r.st], t = r.team != null ? TEAMS[r.team] : null, rt = NOW - r.age * H;
+    const imgs = (s.photosIn && s.photosIn[r.c]) || r.imgs || [];
+    const near = all.filter(x => x.c !== r.c && x.st !== "Fusionné" && x.age < 24 * 30).map(x => ({ x, m: distM(r, x) })).filter(o => o.m <= 400).sort((a, b) => a.m - b.m).slice(0, 5);
+    const dupLinks = [];
+    if (r.open && r.dup && by[r.dup]) dupLinks.push({ l: "Doublon possible de " + r.dup, run: () => this.setState({ cmp: r.dup }) });
+    if (r.open) dupsOf(r.c).forEach(x => dupLinks.push({ l: "Doublon possible : " + x.c, run: () => this.setState({ cmp: x.c }) }));
+
+    const k = STEPS.indexOf(r.st);
+    const steps = STEPS.map((l, i) => ({ l, bar: i < k ? "#2f5a3c" : i === k ? "#1d2b20" : "#e6ecd6", fg: i <= k ? "#1d2b20" : "#7a877c", fw: i === k ? 600 : 400, ck: i < k || (i === k && r.st === "Traité") ? 1 : 0 }));
+
+    const A = (l, i, run, st) => ({ l, i, run, ...st });
+    let actions = [], next = "", nextI = "chevron_right";
+    const dupCode = r.dup && by[r.dup] ? r.dup : null;
+    if (r.st === "Nouveau") {
+      next = "À vérifier : contrôler la photo ou rappeler le citoyen, puis valider."; nextI = "fact_check";
+      actions = [A("Valider", "fact_check", () => this.validate(r.c), PRIMARY)];
+      if (dupCode) actions.push(A("Comparer avec " + dupCode, "call_merge", () => this.setState({ cmp: dupCode }), SECOND));
+      actions.push(A("Rejeter…", "block", () => this.openReject([r.c]), DANGER));
+    } else if (r.st === "Vérifié") {
+      next = agent ? "Validé. L'affectation est faite par un superviseur." : "Validé. À affecter à une équipe de pré-collecte (proposée : " + TEAMS[teamOf(r.s)].n + ").";
+      nextI = "person_add";
+      if (!agent) actions = [A("Affecter et planifier", "person_add", () => this.setState({ panel: "assign", aff: this.defaultAff(r) }), PRIMARY), A("Rejeter…", "block", () => this.openReject([r.c]), DANGER)];
+    } else if (r.st === "Affecté") {
+      next = "Intervention prévue " + (r.iv ? fDay(r.iv) : "") + " · " + t.n + (r.brief ? ". Consigne : " + r.brief : "."); nextI = "event";
+      if (!agent) actions = [A("Marquer en cours", "play_arrow", () => this.start(r.c), PRIMARY), A("Replanifier", "event", () => this.setState({ panel: "assign", aff: this.defaultAff(r) }), SECOND)];
+    } else if (r.st === "En cours") {
+      next = (r.late ? "En retard : " + dur(r.age) + " sans clôture. " : "Intervention en cours. ") + t.n + " · " + t.tel; nextI = r.late ? "warning" : "local_shipping";
+      if (!agent) actions = [A("Clôturer avec photo", "photo_camera", () => this.setState({ panel: "close", clo: { photo: null, note: "", notify: true } }), PRIMARY)];
+    } else if (r.st === "Traité") {
+      next = "Traité en " + dur(r.td) + (t ? " par " + t.n : "") + "."; nextI = "check";
+      if (!agent) actions = [A("Rouvrir", "replay", () => this.reopen(r.c), SECOND)];
+    } else if (r.st === "Rejeté") {
+      next = "Rejeté · " + r.rej + "."; nextI = "block";
+      if (!agent) actions = [A("Rouvrir", "replay", () => this.reopen(r.c), SECOND)];
+    } else {
+      next = "Fusionné dans " + r.into + ". Le suivi se fait sur ce signalement."; nextI = "call_merge";
+      actions = [A("Ouvrir " + r.into, "arrow_forward", () => this.openDetail(r.into), SECOND)];
+    }
+
+    let dlLabel, dlBig, dlUnit, dlC, dlW = "0%", dlBar = false, dlSub;
+    if (r.open) {
+      dlLabel = "Délai écoulé"; dlBig = dur(r.age).replace(" ", "\u00a0"); dlUnit = "sur 48 h"; dlBar = true; dlW = Math.min(100, r.age / 48 * 100) + "%";
+      dlC = r.late ? "#a14a26" : r.age > 36 ? "#c08a1e" : "#2f5a3c";
+      dlSub = r.late ? "Échéance dépassée depuis " + dur(r.age - 48) + "." : "Échéance : " + fDay(rt + 48 * H) + ".";
+    } else if (r.st === "Traité") {
+      dlLabel = "Délai de traitement"; dlBig = dur(r.td); dlUnit = r.td <= 48 ? "dans le délai" : "hors délai"; dlC = r.td <= 48 ? "#2f5a3c" : "#a14a26"; dlSub = "Reçu le " + fDate(rt) + ", clôturé le " + fDate(rt + r.td * H) + ".";
+    } else { dlLabel = "Dossier fermé"; dlBig = "—"; dlUnit = ""; dlC = "#5d6b60"; dlSub = "Reçu le " + fDate(rt) + "."; }
+
+    const treated = r.st === "Traité";
+    const cit = Array.from({ length: Math.max(r.ph, imgs.length) }, (_, i) => ({ l: "photo citoyen " + (i + 1), img: imgs[i] || "", hasImg: !!imgs[i] }));
+    const closeImg = s.photos[r.c];
+    const photos = treated ? [{ ...(cit[0] || { img: "", hasImg: false }), l: cit.length ? "avant · photo citoyen" : "avant · aucune photo" }, { l: "après · photo de clôture", img: closeImg || "", hasImg: !!closeImg }] : cit;
+
+    const canMsg = !agent && !r.anon && !!r.tel;
+    const msgs = this.messages(r).map(m => ({ t: m.t, al: m.out ? "flex-end" : "flex-start", bg: m.out ? "#1d2b20" : "#fff", fg: m.out ? "#fbfcf7" : "#1d2b20", bd: m.out ? "#1d2b20" : "rgba(29,43,32,0.12)", meta: (m.out ? (m.me ? "Vous" : m.auto ? "Message automatique" : "Mairie") : "Citoyen") + " · " + m.ch + " · " + rel(m.h) }));
+    const notes = this.notes(r).map(n => ({ who: n.who, t: n.t, when: rel(n.h), ini: ini(n.who) }));
+    const hist = this.history(r).map((h, i, a) => ({ who: h.who, what: h.what, i: h.i, when: rel(h.h), bg: h.me ? "#2f5a3c" : "#f2f5ea", fg: h.me ? "#fbfcf7" : "#2f5a3c", line: i === a.length - 1 ? "transparent" : "rgba(29,43,32,0.12)" }));
+    const tabs = [["msgs", "Messages", msgs.length], ["notes", "Notes internes", notes.length], ["hist", "Historique", hist.length]].map(([k, l, n]) => { const on = s.dtab === k; return { l, n, line: on ? "#1d2b20" : "transparent", fg: on ? "#1d2b20" : "#5d6b60", fw: on ? 600 : 400, pick: () => this.setState({ dtab: k }) }; });
+    const tpls = [
+      ["Accusé de réception", "Bonjour, nous avons bien reçu votre signalement " + r.c + ". Il est en cours de vérification."],
+      ["Préciser le lieu", "Bonjour, pouvez-vous préciser le lieu exact (point de repère) pour le signalement " + r.c + " ?"],
+      ["Équipe planifiée", "Bonjour, une équipe interviendra " + (r.iv ? fShort(r.iv) : "prochainement") + " pour le signalement " + r.c + "."]
+    ].map(([l, txt]) => ({ l, use: () => this.setState({ msgT: txt }) }));
+
+    const nearPts = near.map(({ x }) => ({ lat: x.lat, lng: x.lng, k: x.open ? "mid" : "low", t: x.c + " · " + TYPES[x.ty], s: x.st + " · secteur " + x.s + ", " + x.pl }));
+    this.mapData = { fp: "points", single: true, center: [r.lat, r.lng], zones: [], points: [...nearPts, { lat: r.lat, lng: r.lng, k: "high", t: r.c + " · " + TYPES[r.ty], s: "Secteur " + r.s + ", " + r.pl }] };
+
+    const aff = s.aff || this.defaultAff(r), upA = p => this.setState(st => ({ aff: { ...st.aff, ...p } }));
+    const load = all.filter(x => x.team != null && (x.st === "Affecté" || x.st === "En cours")).reduce((m, x) => { m[x.team] = (m[x.team] || 0) + 1; return m; }, {});
+    const clo = s.clo || { photo: null, note: "", notify: true }, upC = p => this.setState(st => ({ clo: { ...st.clo, ...p } }));
+
+    let cmp = {}, bodyCompare = false;
+    if (s.cmp && by[s.cmp]) {
+      const o = by[s.cmp], pair = [r, o], newer = r.age <= o.age ? r : o, older = newer === r ? o : r;
+      const related = r.dup === o.c || o.dup === r.c;
+      const col = (x, role) => {
+        const xi = (x === r ? imgs : ((s.photosIn && s.photosIn[x.c]) || x.imgs || []));
+        return {
+          code: x.c, st: x.st, stBg: STC[x.st][0], stFg: STC[x.st][1], stBd: STC[x.st][2], role,
+          photos: Array.from({ length: x.ph }, (_, i) => "photo " + (i + 1)), noPhoto: !x.ph, desc: x.desc,
+          rows: [
+            ["Type", TYPES[x.ty], TYPES[r.ty] === TYPES[o.ty]], ["Lieu", "Secteur " + x.s + " · " + x.pl, r.s === o.s], ["Reçu", fDate(NOW - x.age * H) + " (" + rel(x.age) + ")"],
+            ["Canal", CH[x.ch][0]], ["Quantité", QTY[x.qty]], ["Citoyen", x.anon ? "Anonyme" : x.name]
+          ].map(([k, v, same]) => ({ k, v, fw: same ? 600 : 400, c: same ? "#2f5a3c" : "#1d2b20" }))
+        };
+      };
+      bodyCompare = true;
+      const canMerge = newer.st !== "Fusionné" && older.st !== "Fusionné" && OPEN_ST.includes(newer.st);
+      cmp = {
+        cols: [col(r, r === older ? "Plus ancien" : "Plus récent"), col(o, o === older ? "Plus ancien" : "Plus récent")],
+        dist: "Distance : " + fDist(distM(r, o)) + " · écart de " + dur(Math.abs(r.age - o.age)),
+        explain: "La fusion rattache " + newer.c + " à " + older.c + " : les photos et l'historique restent consultables, le citoyen de " + newer.c + " suit le même dossier.",
+        canMerge, mergeL: "Fusionner " + newer.c + " dans " + older.c, merge: () => this.mergeInto(newer.c, older.c),
+        canNotDup: related && r.open, notDup: () => this.notDup(r.dup === o.c ? r.c : o.c),
+        back: () => this.setState({ cmp: null })
+      };
+    }
+
+    const rcvd = CH[r.ch][0] === "Guichet" ? "au guichet" : "par " + CH[r.ch][0];
+    return {
+      dOpen: true, bodyMain: !bodyCompare, bodyCompare, cmp,
+      pAssign: s.panel === "assign" && !bodyCompare, pClose: s.panel === "close" && !bodyCompare,
+      aff: {
+        title: r.st === "Affecté" ? "Replanifier l'intervention" : "Affecter et planifier", cta: r.st === "Affecté" ? "Replanifier" : "Affecter",
+        team: String(aff.team), onTeam: e => upA({ team: +e.target.value }),
+        teams: TEAMS.map((x, i) => ({ v: String(i), l: x.n + " · " + (load[i] || 0) + " en cours" + (i === teamOf(r.s) ? " (secteur)" : "") })),
+        date: aff.date, onDate: e => upA({ date: e.target.value }), time: aff.time, onTime: e => upA({ time: e.target.value }),
+        times: ["07:00", "07:30", "08:00", "09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00"].map(v => ({ v, l: v.replace(":", " h ") })),
+        note: aff.note, onNote: e => upA({ note: e.target.value }),
+        notify: canMsg && aff.notify, notifyOff: !canMsg, notifyOp: canMsg ? 1 : 0.5, onNotify: e => upA({ notify: e.target.checked }),
+        confirm: () => this.assign(r.c, aff)
+      },
+      clo: {
+        photo: clo.photo || "", hasPhoto: !!clo.photo, noPhoto: !clo.photo, remove: () => upC({ photo: null }),
+        onPhoto: e => this.readFile(e, d => upC({ photo: d })), note: clo.note, onNote: e => upC({ note: e.target.value }),
+        notify: canMsg && clo.notify, notifyOff: !canMsg, notifyOp: canMsg ? 1 : 0.5, onNotify: e => upC({ notify: e.target.checked }),
+        op: clo.photo ? 1 : 0.4, hint: clo.photo ? "" : "Ajoutez la photo après intervention", confirm: () => { if (clo.photo) this.closeRep(r.c, clo); }
+      },
+      d: {
+        code: r.c, st: r.st, stBg: c[0], stFg: c[1], stBd: c[2], urgent: !!r.urgent && r.open, late: r.late, dupLinks,
+        title: TYPES[r.ty] + " · Secteur " + r.s + ", " + r.pl,
+        sub: "Reçu " + rcvd + " le " + fDate(rt) + (r.byOp ? " · saisi par Yasmina ADJALLAH" : ""),
+        showSteps: STEPS.includes(r.st), steps, actions, next, nextI,
+        photoTitle: treated ? "Avant / après" : "Photos du citoyen", photoNote: treated ? "" : cit.length ? cit.length + " photo" + (cit.length > 1 ? "s" : "") : "",
+        photos, noPhotos: !photos.length,
+        desc: r.desc, canEdit: !agent && r.open, noEdit: agent || !r.open,
+        ty: String(r.ty), type: TYPES[r.ty], typeOpts: TYPES.map((l, i) => ({ v: String(i), l })), onType: e => this.setType(r.c, +e.target.value),
+        urgL: r.urgent ? "Urgent" : "Normal",
+        urgOpts: [["Normal", false], ["Urgent", true]].map(([l, v]) => ({ l, bg: !!r.urgent === v ? (v ? "#b85a32" : "#1d2b20") : "transparent", fg: !!r.urgent === v ? "#fbfcf7" : "#34453a", pick: () => { if (!!r.urgent !== v) this.setUrgent(r.c, v); } })),
+        facts: [["Quantité", QTYL[r.qty]], ["État", COND[r.cond]], ["Canal", CH[r.ch][0]], ["Reçu le", fDate(rt)], ...(r.closeNote ? [["Clôture", r.closeNote]] : [])].map(([k, v]) => ({ k, v })),
+        locSub: "Secteur " + r.s + " · " + r.pl + " · " + r.lat.toFixed(5) + ", " + r.lng.toFixed(5),
+        nearTitle: near.length ? "À proximité (moins de 400 m)" : "À proximité",
+        near: near.map(({ x, m }) => ({ code: x.c, l: TYPES[x.ty], st: x.st, stBg: STC[x.st][0], stFg: STC[x.st][1], stBd: STC[x.st][2], dist: fDist(m), sub: x.pl + " · " + rel(x.age), canCmp: r.open && x.open && x.ty === r.ty, cmp: () => this.setState({ cmp: x.c }), open: () => this.openDetail(x.c) })),
+        noNear: !near.length,
+        dlLabel, dlBig, dlUnit, dlC, dlW, dlBar, dlSub,
+        anon: !!r.anon, known: !r.anon, name: r.name, tel: r.tel || "Pas de numéro", ini: r.name ? ini(r.name) : "?", canContact: canMsg,
+        call: () => { this.patch(r.c, {}, ["a rappelé le citoyen", "call"]); this.toast("Appel vers " + r.tel + " noté dans l'historique"); },
+        toMsg: () => this.setState({ dtab: "msgs" }),
+        tabs, tabMsg: s.dtab === "msgs", tabNotes: s.dtab === "notes", tabHist: s.dtab === "hist",
+        msgs, noMsgs: !msgs.length, noMsgText: r.anon ? "Signalement anonyme : aucun échange possible avec le citoyen." : agent ? "Aucun message." : "Aucun message pour l'instant.",
+        canMsg, tpls, msgT: s.msgT, onMsgT: e => this.setState({ msgT: e.target.value }), msgCount: s.msgT.length + " / 160",
+        msgChs: ["SMS", "WhatsApp"].map(l => ({ l, bg: s.msgCh === l ? "#1d2b20" : "transparent", fg: s.msgCh === l ? "#fbfcf7" : "#34453a", pick: () => this.setState({ msgCh: l }) })),
+        sendOp: s.msgT.trim() ? 1 : 0.4, send: () => { const t = s.msgT.trim(); if (!t) return; this.patch(r.c, {}, null, { ch: s.msgCh, t }); this.setState({ msgT: "" }); this.toast(s.msgCh + " envoyé au " + r.tel); },
+        notes, noNotes: !notes.length, noteT: s.noteT, onNoteT: e => this.setState({ noteT: e.target.value }), noteOp: s.noteT.trim() ? 1 : 0.4,
+        addNote: () => { const t = s.noteT.trim(); if (!t) return; this.setState(st => { const o = st.ov[r.c] || {}, ov = { ...st.ov, [r.c]: { ...o, notes: [...(o.notes || []), { at: Date.now(), t }] } }; this.save({ ov }); return { ov, noteT: "" }; }); },
+        hist
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

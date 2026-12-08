@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=add,add_a_photo,arrow_back,arrow_forward,bar_chart,block,build,calendar_view_week,call,call_merge,chat,check,chevron_left,chevron_right,cleaning_services,close,cloud_done,cloud_off,content_copy,dashboard,delete,done_all,drag_indicator,edit_note,event,expand_more,fact_check,filter_list,grid_view,groups,history,inbox,keyboard_double_arrow_left,keyboard_double_arrow_right,language,layers,local_fire_department,local_shipping,location_on,lock,logout,map,more_horiz,no_photography,north_west,notifications,open_in_full,pause,person,person_add,photo_camera,play_arrow,recycling,remove,repeat,replay,scale,schedule,search,send,settings,sms,swap_horiz,timer,today,trending_down,trending_up,tune,undo,view_timeline,visibility,visibility_off,warning&amp;display=block">
+<style>
+html,body{margin:0;min-height:100%;background:#e6ecd6;color:#1d2b20;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#2f5a3c;text-decoration:none}
+a:hover{color:#b85a32}
+input,button{font:inherit;color:inherit}
+input::placeholder{color:#7a877c}
+</style>
+</helmet>
+<div data-screen-label="Connexion" style="min-height:100vh; display:flex; flex-direction:column; font-family:'Hanken Grotesk',system-ui,sans-serif; background:#e6ecd6; color:#1d2b20">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px clamp(20px,4vw,40px)">
+    <a href="{{ siteHref }}" style="display:flex; align-items:center; gap:8px; font-size:13px; color:#2f5a3c">
+      <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">arrow_back</span>Site public FasoPlast
+    </a>
+  </div>
+
+  <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; padding:16px 16px 40px">
+    <div style="width:440px; max-width:100%; background:#fff; border-radius:20px; box-shadow:0 1px 0 rgba(29,43,32,0.06), 0 24px 60px -24px rgba(29,43,32,0.3); padding:clamp(28px,5vw,44px)">
+      <div style="display:flex; align-items:center; gap:10px">
+        <span style="width:16px; height:16px; border-radius:50%; background:#2f5a3c; display:block"></span>
+        <span style="font-family:'Newsreader',serif; font-size:22px; letter-spacing:-0.01em">Faso<em>Plast</em></span>
+        <span style="margin-left:auto; font-size:10px; letter-spacing:0.16em; text-transform:uppercase; color:#5d6b60">Gestion</span>
+      </div>
+
+      <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+        <form onSubmit="{{ submit }}" noValidate="{{ true }}" style="margin-top:32px; display:flex; flex-direction:column; gap:18px">
+          <div>
+            <h1 style="margin:0; font-family:'Newsreader',serif; font-weight:400; font-size:36px; line-height:1.05; letter-spacing:-0.02em">Connexion</h1>
+            <p style="margin:8px 0 0; font-size:14px; line-height:1.5; color:#5d6b60">Espace de gestion des signalements, Mairie de Bobo-Dioulasso.</p>
+          </div>
+
+          <sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="display:flex; gap:10px; padding:12px 14px; border-radius:12px; background:#f7ece5; color:#a14a26; font-size:13px; line-height:1.45">
+              <span style="flex:none; font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">lock</span>
+              <span>Connexion bloquée après {{ maxTries }} tentatives incorrectes. Réessayez dans <strong style="font-variant-numeric:tabular-nums">{{ lockLeft }}</strong>.</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="display:flex; gap:10px; padding:12px 14px; border-radius:12px; background:#f7ece5; color:#a14a26; font-size:13px; line-height:1.45">
+              <span style="flex:none; font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">warning</span>
+              <span>{{ err }}</span>
+            </div>
+          </sc-if>
+
+          <label style="display:flex; flex-direction:column; gap:6px">
+            <span style="font-size:13px; font-weight:500">Email ou téléphone</span>
+            <input ref="{{ idRef }}" value="{{ id }}" onChange="{{ onId }}" autoComplete="username" placeholder="nom@exemple.com ou 70 00 00 00" style="height:48px; padding:0 14px; border:1px solid {{ idBorder }}; border-radius:12px; background:#fff; font-size:15px; outline:none; transition:border-color .15s, box-shadow .15s" style-focus="border-color:#2f5a3c; box-shadow:0 0 0 3px rgba(47,90,60,0.15)">
+            <sc-if value="{{ idErr }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px; color:#a14a26">{{ idErr }}</span></sc-if>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:6px">
+            <span style="font-size:13px; font-weight:500">Mot de passe</span>
+            <span style="position:relative; display:flex">
+              <input type="{{ pwType }}" value="{{ pw }}" onChange="{{ onPw }}" autoComplete="current-password" style="flex:1; min-width:0; height:48px; padding:0 48px 0 14px; border:1px solid {{ pwBorder }}; border-radius:12px; background:#fff; font-size:15px; outline:none; transition:border-color .15s, box-shadow .15s" style-focus="border-color:#2f5a3c; box-shadow:0 0 0 3px rgba(47,90,60,0.15)">
+              <button type="button" onClick="{{ toggleShow }}" title="{{ showTitle }}" aria-label="{{ showTitle }}" style="position:absolute; right:4px; top:4px; width:40px; height:40px; border:0; border-radius:9px; background:transparent; color:#5d6b60; cursor:pointer; display:flex; align-items:center; justify-content:center" style-hover="background:#f2f5ea; color:#1d2b20">
+                <span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">{{ showIcon }}</span>
+              </button>
+            </span>
+            <sc-if value="{{ pwErr }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px; color:#a14a26">{{ pwErr }}</span></sc-if>
+          </label>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; min-height:44px">
+              <input type="checkbox" checked="{{ remember }}" onChange="{{ onRemember }}" style="width:18px; height:18px; margin:0; accent-color:#2f5a3c; cursor:pointer">Se souvenir de moi
+            </label>
+            <button type="button" onClick="{{ goForgot }}" style="border:0; background:none; padding:8px 0; cursor:pointer; font-size:13px; color:#2f5a3c" style-hover="color:#b85a32">Mot de passe oublié ?</button>
+          </div>
+
+          <button type="submit" disabled="{{ submitDisabled }}" style="height:50px; border:0; border-radius:999px; background:{{ submitBg }}; color:#fbfcf7; font-size:15px; font-weight:500; cursor:{{ submitCursor }}; transition:background .15s" style-hover="background:#2f5a3c">{{ submitLabel }}</button>
+        </form>
+      </sc-if>
+
+      <sc-if value="{{ isForgot }}" hint-placeholder-val="{{ false }}">
+        <form onSubmit="{{ submitForgot }}" noValidate="{{ true }}" style="margin-top:32px; display:flex; flex-direction:column; gap:18px">
+          <div>
+            <h1 style="margin:0; font-family:'Newsreader',serif; font-weight:400; font-size:36px; line-height:1.05; letter-spacing:-0.02em">Mot de passe oublié</h1>
+            <p style="margin:8px 0 0; font-size:14px; line-height:1.5; color:#5d6b60; text-wrap:pretty">Saisissez l'email ou le numéro de téléphone de votre compte. Vous recevrez un code de réinitialisation à 6 chiffres.</p>
+          </div>
+          <label style="display:flex; flex-direction:column; gap:6px">
+            <span style="font-size:13px; font-weight:500">Email ou téléphone</span>
+            <input value="{{ fid }}" onChange="{{ onFid }}" autoComplete="username" placeholder="nom@exemple.com ou 70 00 00 00" style="height:48px; padding:0 14px; border:1px solid {{ fidBorder }}; border-radius:12px; background:#fff; font-size:15px; outline:none" style-focus="border-color:#2f5a3c; box-shadow:0 0 0 3px rgba(47,90,60,0.15)">
+            <sc-if value="{{ fidErr }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px; color:#a14a26">{{ fidErr }}</span></sc-if>
+          </label>
+          <button type="submit" style="height:50px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; font-size:15px; font-weight:500; cursor:pointer" style-hover="background:#2f5a3c">Envoyer le code</button>
+          <button type="button" onClick="{{ goLogin }}" style="align-self:center; display:flex; align-items:center; gap:6px; border:0; background:none; padding:8px; cursor:pointer; font-size:13px; color:#2f5a3c" style-hover="color:#b85a32">
+            <span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden">arrow_back</span>Retour à la connexion
+          </button>
+        </form>
+      </sc-if>
+
+      <sc-if value="{{ isReset }}" hint-placeholder-val="{{ false }}">
+        <form onSubmit="{{ submitReset }}" noValidate="{{ true }}" style="margin-top:32px; display:flex; flex-direction:column; gap:18px">
+          <div>
+            <h1 style="margin:0; font-family:'Newsreader',serif; font-weight:400; font-size:36px; line-height:1.05; letter-spacing:-0.02em">Nouveau mot de passe</h1>
+            <p style="margin:8px 0 0; font-size:14px; line-height:1.5; color:#5d6b60; text-wrap:pretty">Si un compte correspond à <strong style="color:#1d2b20">{{ fid }}</strong>, un code vient d'être envoyé par {{ channel }}. Il est valable 15 minutes.</p>
+          </div>
+          <sc-if value="{{ rErr }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="display:flex; gap:10px; padding:12px 14px; border-radius:12px; background:#f7ece5; color:#a14a26; font-size:13px; line-height:1.45">
+              <span style="flex:none; font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">warning</span>
+              <span>{{ rErr }}</span>
+            </div>
+          </sc-if>
+          <label style="display:flex; flex-direction:column; gap:6px">
+            <span style="font-size:13px; font-weight:500">Code reçu</span>
+            <input value="{{ code }}" onChange="{{ onCode }}" inputMode="numeric" autoComplete="one-time-code" maxLength="6" placeholder="000000" style="height:48px; padding:0 14px; border:1px solid rgba(29,43,32,0.16); border-radius:12px; background:#fff; font-size:18px; letter-spacing:0.3em; font-variant-numeric:tabular-nums; outline:none" style-focus="border-color:#2f5a3c; box-shadow:0 0 0 3px rgba(47,90,60,0.15)">
+          </label>
+          <label style="display:flex; flex-direction:column; gap:6px">
+            <span style="font-size:13px; font-weight:500">Nouveau mot de passe</span>
+            <input type="{{ pwType }}" value="{{ np }}" onChange="{{ onNp }}" autoComplete="new-password" style="height:48px; padding:0 14px; border:1px solid rgba(29,43,32,0.16); border-radius:12px; background:#fff; font-size:15px; outline:none" style-focus="border-color:#2f5a3c; box-shadow:0 0 0 3px rgba(47,90,60,0.15)">
+            <span style="font-size:12px; color:#5d6b60">8 caractères minimum.</span>
+          </label>
+          <label style="display:flex; flex-direction:column; gap:6px">
+            <span style="font-size:13px; font-weight:500">Confirmer le mot de passe</span>
+            <input type="{{ pwType }}" value="{{ np2 }}" onChange="{{ onNp2 }}" autoComplete="new-password" style="height:48px; padding:0 14px; border:1px solid rgba(29,43,32,0.16); border-radius:12px; background:#fff; font-size:15px; outline:none" style-focus="border-color:#2f5a3c; box-shadow:0 0 0 3px rgba(47,90,60,0.15)">
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; min-height:32px">
+            <input type="checkbox" checked="{{ show }}" onChange="{{ toggleShow }}" style="width:18px; height:18px; margin:0; accent-color:#2f5a3c; cursor:pointer">Afficher les mots de passe
+          </label>
+          <button type="submit" style="height:50px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; font-size:15px; font-weight:500; cursor:pointer" style-hover="background:#2f5a3c">Enregistrer</button>
+          <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap">
+            <button type="button" onClick="{{ resend }}" style="border:0; background:none; padding:8px 0; cursor:pointer; font-size:13px; color:#2f5a3c" style-hover="color:#b85a32">{{ resendLabel }}</button>
+            <button type="button" onClick="{{ goLogin }}" style="border:0; background:none; padding:8px 0; cursor:pointer; font-size:13px; color:#5d6b60" style-hover="color:#1d2b20">Annuler</button>
+          </div>
+        </form>
+      </sc-if>
+
+      <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:32px; display:flex; flex-direction:column; gap:18px">
+          <span style="width:48px; height:48px; border-radius:50%; background:#e6ecd6; color:#2f5a3c; display:flex; align-items:center; justify-content:center">
+            <span style="font-family:'Material Symbols Outlined'; font-size:24px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:24px; overflow:hidden">check</span>
+          </span>
+          <div>
+            <h1 style="margin:0; font-family:'Newsreader',serif; font-weight:400; font-size:36px; line-height:1.05; letter-spacing:-0.02em">Mot de passe modifié</h1>
+            <p style="margin:8px 0 0; font-size:14px; line-height:1.5; color:#5d6b60">Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.</p>
+          </div>
+          <button type="button" onClick="{{ goLogin }}" style="height:50px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; font-size:15px; font-weight:500; cursor:pointer" style-hover="background:#2f5a3c">Se connecter</button>
+        </div>
+      </sc-if>
+    </div>
+    <div style="font-size:12px; color:#5d6b60; text-align:center">© 2026 FasoPlast · Mairie de Bobo-Dioulasso</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;onLogin&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(user: object, remember: boolean) =&gt; void&quot;}}">
+const ACCOUNTS = [
+  { email: "adjallahyasmina@gmail.com", phone: "70123456", pw: "fasoplast@2026", name: "Yasmina ADJALLAH", initials: "YA", role: "Administrateur" },
+  { email: "o.traore@mairie-bobo.bf", phone: "76112233", pw: "superviseur@2026", name: "Ousmane TRAORÉ", initials: "OT", role: "Superviseur" },
+  { email: "a.sanou@mairie-bobo.bf", phone: "66445566", pw: "agent@2026", name: "Aminata SANOU", initials: "AS", role: "Agent de vérification" }
+];
+const LOCK = "fasoplast-login-lock", MAX = 5, LOCK_S = 60;
+const digits = v => { let d = String(v).replace(/\D/g, ""); if (d.startsWith("00226")) d = d.slice(5); else if (d.startsWith("226") && d.length === 11) d = d.slice(3); return d; };
+const isPhone = v => /^[\d\s+().-]+$/.test(v.trim()) && digits(v).length === 8;
+const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+const findAcc = v => { const x = v.trim().toLowerCase(); return ACCOUNTS.find(a => a.email === x || (isPhone(x) && digits(x) === a.phone)); };
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    let lock = {};
+    try { lock = JSON.parse(localStorage.getItem(LOCK) || "{}"); } catch (e) {}
+    this.state = { view: "login", id: "", pw: "", show: false, remember: true, err: "", idErr: "", pwErr: "", busy: false, fails: lock.fails || 0, until: lock.until || 0, now: Date.now(), fid: "", fidErr: "", code: "", np: "", np2: "", rErr: "", resent: false };
+    this.idRef = React.createRef();
+    this.pwOverride = {};
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => { if (this.state.until) this.setState({ now: Date.now() }); }, 1000);
+    setTimeout(() => this.idRef.current && this.idRef.current.focus(), 50);
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.t); }
+  saveLock(fails, until) { try { localStorage.setItem(LOCK, JSON.stringify({ fails, until })); } catch (e) {} }
+  submit(e) {
+    e.preventDefault();
+    const s = this.state;
+    if (s.busy || s.until > Date.now()) return;
+    const idErr = !s.id.trim() ? "Saisissez votre email ou numéro de téléphone." : (!isEmail(s.id) && !isPhone(s.id)) ? "Format invalide : email ou numéro à 8 chiffres." : "";
+    const pwErr = !s.pw ? "Saisissez votre mot de passe." : "";
+    if (idErr || pwErr) return this.setState({ idErr, pwErr, err: "" });
+    this.setState({ busy: true, err: "" });
+    this.t = setTimeout(() => {
+      const acc = findAcc(s.id);
+      if (acc && s.pw === (this.pwOverride[acc.email] || acc.pw)) {
+        this.saveLock(0, 0);
+        this.setState({ busy: false, fails: 0, until: 0 });
+        const { pw, ...user } = acc;
+        this.props.onLogin && this.props.onLogin(user, s.remember);
+        return;
+      }
+      let fails = s.fails + 1, until = 0, err;
+      if (fails >= MAX) { until = Date.now() + LOCK_S * 1000; fails = 0; err = ""; }
+      else {
+        const left = MAX - fails;
+        err = "Identifiant ou mot de passe incorrect." + (left <= 2 ? " Encore " + left + " tentative" + (left > 1 ? "s" : "") + " avant blocage temporaire." : "");
+      }
+      this.saveLock(fails, until);
+      this.setState({ busy: false, fails, until, now: Date.now(), err, pw: "" });
+    }, 600);
+  }
+  renderVals() {
+    const s = this.state;
+    const left = Math.max(0, Math.ceil((s.until - s.now) / 1000));
+    const locked = left > 0;
+    const bad = "#b85a32", ok = "rgba(29,43,32,0.16)";
+    const path = typeof location !== "undefined" ? decodeURIComponent(location.pathname) : "";
+    return {
+      siteHref: /\/app\//.test(path) ? "../site/index.html" : "FasoPlast - Site.dc.html",
+      isLogin: s.view === "login", isForgot: s.view === "forgot", isReset: s.view === "reset", isDone: s.view === "done",
+      idRef: this.idRef, id: s.id, pw: s.pw, remember: s.remember,
+      onId: e => this.setState({ id: e.target.value, idErr: "" }),
+      onPw: e => this.setState({ pw: e.target.value, pwErr: "" }),
+      onRemember: e => this.setState({ remember: e.target.checked }),
+      idErr: s.idErr, pwErr: s.pwErr, idBorder: s.idErr ? bad : ok, pwBorder: s.pwErr ? bad : ok,
+      pwType: s.show ? "text" : "password", show: s.show,
+      toggleShow: () => this.setState({ show: !s.show }),
+      showIcon: s.show ? "visibility_off" : "visibility", showTitle: s.show ? "Masquer le mot de passe" : "Afficher le mot de passe",
+      err: s.err, hasErr: !!s.err && !locked,
+      locked, maxTries: MAX, lockLeft: Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"),
+      submitDisabled: locked || s.busy, submitBg: locked ? "#9aa59b" : "#1d2b20", submitCursor: locked ? "not-allowed" : s.busy ? "progress" : "pointer",
+      submitLabel: s.busy ? "Connexion…" : "Se connecter",
+      submit: e => this.submit(e),
+      goForgot: () => this.setState({ view: "forgot", fid: s.id, fidErr: "", err: "" }),
+      goLogin: () => this.setState({ view: "login", code: "", np: "", np2: "", rErr: "", resent: false }, () => setTimeout(() => this.idRef.current && this.idRef.current.focus(), 0)),
+      fid: s.fid, fidErr: s.fidErr, fidBorder: s.fidErr ? bad : ok,
+      onFid: e => this.setState({ fid: e.target.value, fidErr: "" }),
+      submitForgot: e => {
+        e.preventDefault();
+        if (!isEmail(s.fid) && !isPhone(s.fid)) return this.setState({ fidErr: "Saisissez un email ou un numéro à 8 chiffres." });
+        this.setState({ view: "reset", rErr: "", resent: false });
+      },
+      channel: isPhone(s.fid) ? "SMS" : "email",
+      code: s.code, np: s.np, np2: s.np2, rErr: s.rErr,
+      onCode: e => this.setState({ code: e.target.value.replace(/\D/g, "").slice(0, 6), rErr: "" }),
+      onNp: e => this.setState({ np: e.target.value, rErr: "" }),
+      onNp2: e => this.setState({ np2: e.target.value, rErr: "" }),
+      resendLabel: s.resent ? "Code renvoyé" : "Renvoyer le code",
+      resend: () => this.setState({ resent: true }),
+      submitReset: e => {
+        e.preventDefault();
+        const rErr = s.code.length !== 6 ? "Le code doit comporter 6 chiffres." : s.np.length < 8 ? "Le mot de passe doit comporter au moins 8 caractères." : s.np !== s.np2 ? "Les deux mots de passe ne correspondent pas." : "";
+        if (rErr) return this.setState({ rErr });
+        const acc = findAcc(s.fid);
+        if (acc) this.pwOverride[acc.email] = s.np;
+        this.saveLock(0, 0);
+        this.setState({ view: "done", id: s.fid, pw: "", err: "", fails: 0, until: 0, show: false });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
