@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FasoPlast · Carte opérationnelle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<style>
+html,body,#m{margin:0;height:100%;background:#eef1e6}
+.leaflet-tile-pane{filter:grayscale(.9) sepia(.12) contrast(.92) brightness(1.04)}
+.leaflet-container{font-family:'Hanken Grotesk',system-ui,sans-serif;background:#eef1e6}
+.lbl{font:600 11px/16px 'Hanken Grotesk',system-ui,sans-serif;color:#1d2b20;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none}
+.lowzoom .lbl{display:none}
+.rec{display:flex;align-items:center;justify-content:center;width:28px;height:28px;box-sizing:border-box;border-radius:50%;background:#fbfcf7;border:2px solid #1d2b20;font:600 11px 'Hanken Grotesk',system-ui,sans-serif;color:#1d2b20;box-shadow:0 2px 6px rgba(29,43,32,.3);cursor:pointer}
+.rec.on{background:#1d2b20;color:#fbfcf7}
+.buy{width:16px;height:16px;box-sizing:border-box;border-radius:4px;background:#2f5a3c;border:2px solid #fbfcf7;box-shadow:0 1px 4px rgba(29,43,32,.45)}
+.leaflet-popup-content{margin:10px 12px;font-size:12px;line-height:1.45;color:#1d2b20}
+.leaflet-popup-content b{font-weight:600}
+.leaflet-control-attribution{font-size:10px}
+</style>
+</head>
+<body>
+<div id="m"></div>
+<script>
+const map = L.map('m', { zoomControl: false }).setView([11.178, -4.296], 13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
+[['sec', 350], ['heat', 380], ['pts', 420], ['lbls', 430], ['top', 450]].forEach(([n, z]) => { const p = map.createPane(n); p.style.zIndex = z; if (n === 'heat' || n === 'lbls') p.style.pointerEvents = 'none'; });
+const R = L.canvas({ pane: 'pts', padding: 0.3 });
+const G = () => L.layerGroup().addTo(map);
+const secL = G(), lblL = G(), ptsL = G(), selL = G(), recL = G(), buyL = G();
+const C = { h: '#b85a32', n: '#c08a1e', o: '#2f5a3c', t: '#7a877c' };
+const ZC = ['#4f7a55', '#4f7390', '#7a6390', '#8a7d45'];
+const send = m => parent.postMessage(m, '*');
+const low = () => map.getContainer().classList.toggle('lowzoom', map.getZoom() < 13);
+map.on('zoomend', low); low();
+
+const pal = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 1; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, '#e6cf7a'); g.addColorStop(.35, '#d9a441'); g.addColorStop(.65, '#c46a2e'); g.addColorStop(1, '#7d2a12'); x.fillStyle = g; x.fillRect(0, 0, 256, 1); return x.getImageData(0, 0, 256, 1).data; })();
+const blobs = {};
+const blob = r => { if (blobs[r]) return blobs[r]; const c = document.createElement('canvas'); c.width = c.height = r * 2; const x = c.getContext('2d'); const g = x.createRadialGradient(r, r, 0, r, r, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, r * 2, r * 2); return blobs[r] = c; };
+const Heat = L.Layer.extend({
+  onAdd(m) { this._c = L.DomUtil.create('canvas', '', m.getPane('heat')); m.on('moveend zoomend resize', this._draw, this); m.on('zoomstart', this._hide, this); this._draw(); },
+  onRemove(m) { L.DomUtil.remove(this._c); m.off('moveend zoomend resize', this._draw, this); m.off('zoomstart', this._hide, this); },
+  _hide() { this._c.style.opacity = 0; },
+  set(pts, a) { this.pts = pts; this.a = a; if (this._map) this._draw(); },
+  _draw() {
+    const m = this._map, s = m.getSize(), c = this._c; if (!c || !this.pts) return;
+    c.width = s.x; c.height = s.y; L.DomUtil.setPosition(c, m.containerPointToLayerPoint([0, 0]));
+    const x = c.getContext('2d'), r = Math.round(Math.max(12, Math.min(80, 24 * Math.pow(2, m.getZoom() - 13)))), b = blob(r);
+    x.globalAlpha = this.a;
+    this.pts.forEach(p => { const q = m.latLngToContainerPoint([p[0], p[1]]); if (q.x < -r || q.y < -r || q.x > s.x + r || q.y > s.y + r) return; x.drawImage(b, q.x - r, q.y - r); });
+    if (!s.x || !s.y) return;
+    const img = x.getImageData(0, 0, s.x, s.y), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; if (!a) continue; const j = a * 4; d[i] = pal[j]; d[i + 1] = pal[j + 1]; d[i + 2] = pal[j + 2]; d[i + 3] = Math.min(215, a * 1.5); }
+    x.putImageData(img, 0, 0); c.style.opacity = 1;
+  }
+});
+const heat = new Heat(); let heatOn = false, polys = null;
+const last = {};
+function vor(cen) {
+  const ring = Array.from({ length: 28 }, (_, i) => { const a = i / 28 * Math.PI * 2; return [11.178 + 0.072 * Math.sin(a), -4.296 + 0.074 * Math.cos(a)]; });
+  const all = cen.concat(ring), del = d3.Delaunay.from(all, p => p[1], p => p[0]), v = del.voronoi([-4.45, 11.03, -4.14, 11.33]);
+  return cen.map((_, i) => v.cellPolygon(i).map(([x, y]) => [y, x]));
+}
+window.addEventListener('message', e => {
+  const d = e.data; if (!d) return;
+  if (d.fp === 'zoom') { map.setZoom(map.getZoom() + d.d); return; }
+  if (d.fp !== 'carte') return;
+  if (!polys) polys = vor(d.centers);
+  const pad = { paddingTopLeft: d.pad[0], paddingBottomRight: d.pad[1] };
+  const sk = JSON.stringify([d.layers.sec, d.layers.zones, d.scope, d.selSector]);
+  if (sk !== last.sk) {
+    last.sk = sk; secL.clearLayers(); lblL.clearLayers();
+    if (d.layers.sec || d.layers.zones) polys.forEach((p, i) => {
+      const s = i + 1, inS = d.scope.includes(s), sel = d.selSector === s, z = d.layers.zones, col = z ? ZC[d.team[i]] : '#1d2b20';
+      const st = { pane: 'sec', color: sel ? '#1d2b20' : col, weight: sel ? 2.5 : (d.layers.sec ? 1 : 0), opacity: sel ? .9 : .45, fillColor: inS ? col : '#1d2b20', fillOpacity: !inS ? .2 : z ? .16 : .001 };
+      const pg = L.polygon(p, st).addTo(secL);
+      pg.on('click', () => send({ fp: 'pick', k: 'sector', id: s }));
+      pg.on('mouseover', () => pg.setStyle({ weight: 2, opacity: .8 })).on('mouseout', () => pg.setStyle({ weight: st.weight, opacity: st.opacity }));
+      if (d.layers.sec) L.marker(d.centers[i], { pane: 'lbls', interactive: false, icon: L.divIcon({ className: 'lbl', html: String(s), iconSize: [24, 16], iconAnchor: [12, 8] }) }).addTo(lblL);
+    });
+  }
+  if (d.ptsKey !== last.pk) {
+    last.pk = d.ptsKey; ptsL.clearLayers();
+    if (d.layers.pts) d.pts.forEach(p => L.circleMarker([p[0], p[1]], { renderer: R, radius: p[2] === 'h' ? 5 : 3.5, weight: 1, color: '#fff', fillColor: C[p[2]], fillOpacity: p[2] === 't' ? .6 : .95 }).on('click', () => send({ fp: 'pick', k: 'report', id: p[3] })).addTo(ptsL));
+    if (d.layers.heat) { if (!heatOn) { map.addLayer(heat); heatOn = true; } heat.set(d.pts, d.alpha); }
+    else if (heatOn) { map.removeLayer(heat); heatOn = false; }
+  }
+  recL.clearLayers();
+  if (d.layers.rec) d.rec.forEach(r => L.marker([r.lat, r.lng], { pane: 'top', title: r.t, icon: L.divIcon({ className: '', html: '<div class="rec' + (r.on ? ' on' : '') + '">' + r.n + '</div>', iconSize: [28, 28], iconAnchor: [14, 14] }) }).on('click', () => send({ fp: 'pick', k: 'site', id: r.id })).addTo(recL));
+  if (JSON.stringify(d.layers.buy) !== last.bk) {
+    last.bk = JSON.stringify(d.layers.buy); buyL.clearLayers();
+    if (d.layers.buy) d.buy.forEach(b => L.marker([b.lat, b.lng], { pane: 'top', icon: L.divIcon({ className: '', html: '<div class="buy"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }) }).bindPopup('<b>' + b.n + '</b><br>' + b.s).addTo(buyL));
+  }
+  selL.clearLayers();
+  if (d.selPt) L.circleMarker(d.selPt, { pane: 'top', radius: 11, color: '#1d2b20', weight: 2.5, fill: false, interactive: false }).addTo(selL);
+  const fk = JSON.stringify(d.scope);
+  if (fk !== last.fk) { last.fk = fk; map.fitBounds(L.latLngBounds(d.scope.flatMap(s => polys[s - 1])), { ...pad, maxZoom: 15 }); }
+  if (d.selKey && d.selKey !== last.vk) {
+    last.vk = d.selKey;
+    if (d.selPt) map.fitBounds(L.latLng(d.selPt).toBounds(500), { ...pad, maxZoom: Math.max(map.getZoom(), 15) });
+    else if (d.selSector) map.fitBounds(L.polygon(polys[d.selSector - 1]).getBounds(), { ...pad, maxZoom: 15 });
+  }
+  if (!d.selKey) last.vk = null;
+});
+send({ fp: 'carte-ready' });
+</script>
+</body>
+</html>

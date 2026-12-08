@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=add,arrow_forward,bar_chart,call,chat,check,chevron_right,cleaning_services,close,cloud_done,cloud_off,content_copy,dashboard,delete,done_all,event,expand_more,fact_check,filter_list,grid_view,groups,history,inbox,keyboard_double_arrow_left,keyboard_double_arrow_right,language,layers,local_fire_department,local_shipping,location_on,logout,map,no_photography,north_west,notifications,open_in_full,pause,person,person_add,photo_camera,play_arrow,recycling,remove,repeat,scale,schedule,search,settings,sms,timer,trending_down,trending_up,tune,warning&amp;display=block">
+<style>
+body{margin:0;background:#fbfcf7;color:#1d2b20;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#2f5a3c;text-decoration:none}
+a:hover{color:#b85a32}
+button,input{font:inherit;color:inherit}
+input::placeholder{color:#7a877c}
+</style>
+</helmet>
+<div ref="{{ root }}" data-screen-label="Carte opérationnelle" style="position:relative; height:100%; min-height:540px; overflow:hidden; font-family:'Hanken Grotesk',system-ui,sans-serif; color:#1d2b20; background:#eef1e6">
+  <iframe ref="{{ frame }}" src="./App%20-%20Carte-fond.html" title="Carte opérationnelle" style="position:absolute; inset:0; width:100%; height:100%; border:0; display:block"></iframe>
+
+  <sc-if value="{{ showFiltersBtn }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ openFilters }}" style="position:absolute; z-index:5; top:16px; left:16px; display:flex; align-items:center; gap:8px; height:44px; padding:0 16px 0 12px; border:0; border-radius:999px; background:#fff; box-shadow:0 8px 24px -8px rgba(29,43,32,0.4); cursor:pointer; font-size:14px; font-weight:500">
+      <span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">tune</span>Filtres · {{ countShort }}
+    </button>
+  </sc-if>
+
+  <sc-if value="{{ showLeft }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; z-index:7; top:16px; left:16px; bottom:28px; width:{{ leftW }}; display:flex; flex-direction:column; background:#fff; border-radius:16px; box-shadow:0 12px 40px -12px rgba(29,43,32,0.35); overflow:hidden">
+      <div style="flex:none; padding:20px 20px 16px; border-bottom:1px solid rgba(29,43,32,0.08)">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px">
+          <div>
+            <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#2f5a3c">Pilotage</div>
+            <h1 style="margin:6px 0 0; font-family:'Newsreader',serif; font-weight:400; font-size:28px; line-height:1.05; letter-spacing:-0.01em">Carte opérationnelle</h1>
+          </div>
+          <sc-if value="{{ small }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ closeFilters }}" title="Fermer" style="flex:none; width:36px; height:36px; border:0; border-radius:50%; background:#f2f5ea; cursor:pointer; display:flex; align-items:center; justify-content:center">
+              <span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">close</span>
+            </button>
+          </sc-if>
+        </div>
+        <div style="margin-top:8px; font-size:13px; color:#5d6b60">{{ countLine }}</div>
+        <div style="margin-top:14px; display:flex; align-items:center; gap:8px; height:40px; padding:0 12px; border:1px solid {{ qBorder }}; border-radius:999px; background:#fff">
+          <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; color:#5d6b60; flex:none">search</span>
+          <input value="{{ q }}" onChange="{{ onQ }}" onKeyDown="{{ onQKey }}" placeholder="Code FP-…, puis Entrée" style="flex:1; min-width:0; height:100%; border:0; outline:none; background:transparent; font-size:14px">
+        </div>
+        <sc-if value="{{ hasQErr }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:6px; padding-left:14px; font-size:12px; color:#a14a26">{{ qErr }}</div>
+        </sc-if>
+      </div>
+
+      <div style="flex:1; min-height:0; overflow-y:auto; padding:18px 20px 22px; display:flex; flex-direction:column; gap:24px">
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">Période</div>
+          <div style="display:flex; gap:4px; padding:4px; border:1px solid rgba(29,43,32,0.14); border-radius:999px">
+            <sc-for list="{{ periods }}" as="p" hint-placeholder-count="3">
+              <button onClick="{{ p.pick }}" style="flex:1; height:32px; border:0; border-radius:999px; background:{{ p.bg }}; color:{{ p.fg }}; font-size:13px; cursor:pointer">{{ p.l }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">Urgence</div>
+          <div style="display:flex; gap:4px; padding:4px; border:1px solid rgba(29,43,32,0.14); border-radius:999px">
+            <sc-for list="{{ urgs }}" as="p" hint-placeholder-count="3">
+              <button onClick="{{ p.pick }}" style="flex:1; height:32px; border:0; border-radius:999px; background:{{ p.bg }}; color:{{ p.fg }}; font-size:13px; cursor:pointer; white-space:nowrap">{{ p.l }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:4px">
+          <div style="margin-bottom:4px; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">Type de déchet</div>
+          <sc-for list="{{ types }}" as="t" hint-placeholder-count="5">
+            <button onClick="{{ t.toggle }}" style="display:flex; align-items:center; gap:12px; width:100%; min-height:38px; padding:0 8px; margin:0 -8px; border:0; border-radius:8px; background:transparent; cursor:pointer; text-align:left; font-size:14px" style-hover="background:#f2f5ea">
+              <span style="flex:none; width:18px; height:18px; border-radius:5px; border:1.5px solid {{ t.bd }}; background:{{ t.bg }}; display:flex; align-items:center; justify-content:center">
+                <span style="font-family:'Material Symbols Outlined'; font-size:14px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:14px; overflow:hidden; color:#fbfcf7; opacity:{{ t.op }}">check</span>
+              </span>
+              <span style="flex:1; min-width:0">{{ t.l }}</span>
+              <span style="font-size:12px; color:#7a877c; font-variant-numeric:tabular-nums">{{ t.n }}</span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:2px">
+          <div style="margin-bottom:6px; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">Couches</div>
+          <sc-for list="{{ layers }}" as="y" hint-placeholder-count="6">
+            <button onClick="{{ y.toggle }}" style="display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:6px 8px; margin:0 -8px; border:0; border-radius:8px; background:transparent; cursor:pointer; text-align:left" style-hover="background:#f2f5ea">
+              <span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden; flex:none; color:#2f5a3c">{{ y.i }}</span>
+              <span style="flex:1; min-width:0; display:flex; flex-direction:column; gap:1px">
+                <span style="font-size:14px">{{ y.l }}</span>
+                <span style="font-size:12px; color:#7a877c">{{ y.sub }}</span>
+              </span>
+              <span style="flex:none; position:relative; width:34px; height:20px; border-radius:999px; background:{{ y.track }}; transition:background .15s">
+                <span style="position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(29,43,32,0.3); transform:translateX({{ y.knob }}); transition:transform .15s"></span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ heatOn }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex; flex-direction:column; gap:6px">
+            <div style="font-size:12px; color:#5d6b60">Densité des signalements</div>
+            <div style="height:8px; border-radius:999px; background:linear-gradient(90deg,#e6cf7a,#d9a441,#c46a2e,#7d2a12)"></div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#7a877c"><span>Faible</span><span>Forte</span></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ ptsOn }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; font-size:12px; color:#5d6b60">
+            <span style="display:flex; align-items:center; gap:6px"><span style="flex:none; width:10px; height:10px; border-radius:50%; background:#b85a32; display:block"></span>Urgent ou en retard</span>
+            <span style="display:flex; align-items:center; gap:6px"><span style="flex:none; width:10px; height:10px; border-radius:50%; background:#c08a1e; display:block"></span>Non affecté</span>
+            <span style="display:flex; align-items:center; gap:6px"><span style="flex:none; width:10px; height:10px; border-radius:50%; background:#2f5a3c; display:block"></span>En cours</span>
+            <span style="display:flex; align-items:center; gap:6px"><span style="flex:none; width:10px; height:10px; border-radius:50%; background:#7a877c; opacity:0.6; display:block"></span>Traité</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ zonesOn }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; gap:8px; font-size:12px; color:#5d6b60">
+            <sc-for list="{{ teamLegend }}" as="z" hint-placeholder-count="4">
+              <span style="display:flex; align-items:center; gap:8px"><span style="flex:none; width:12px; height:12px; border-radius:3px; background:{{ z.c }}; display:block"></span>{{ z.n }} · {{ z.z }}</span>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="font-size:11px; line-height:1.5; color:#7a877c; text-wrap:pretty">Les limites des secteurs sont approximatives, tracées à partir des quartiers.</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showSummary }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; z-index:5; top:16px; right:16px; width:320px; max-width:calc(100% - 32px); max-height:calc(100% - 300px); overflow-y:auto; padding:18px 20px 8px; background:#fff; border-radius:16px; box-shadow:0 12px 40px -12px rgba(29,43,32,0.35)">
+      <h2 style="margin:0; font-family:'Newsreader',serif; font-weight:400; font-size:22px">Secteurs les plus touchés</h2>
+      <div style="margin:4px 0 8px; font-size:12px; color:#5d6b60">{{ cmpLine }}</div>
+      <sc-for list="{{ top }}" as="x" hint-placeholder-count="5">
+        <button onClick="{{ x.pick }}" style="display:grid; grid-template-columns:20px minmax(0,1fr) auto 64px; gap:10px; align-items:center; width:100%; padding:10px 6px; margin:0 -6px; border:0; border-top:1px solid rgba(29,43,32,0.08); border-radius:0; background:transparent; cursor:pointer; text-align:left; font-variant-numeric:tabular-nums" style-hover="background:#f7f9f1">
+          <span style="font-size:12px; color:#7a877c">{{ x.r }}</span>
+          <span style="min-width:0; display:flex; flex-direction:column; gap:1px">
+            <span style="font-size:14px; font-weight:500">Secteur {{ x.s }}</span>
+            <span style="font-size:11px; color:#7a877c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ x.team }}</span>
+          </span>
+          <span style="font-size:14px">{{ x.n }}</span>
+          <span style="display:flex; align-items:center; justify-content:flex-end; gap:2px; font-size:12px; font-weight:500; color:{{ x.dc }}">
+            <span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden">{{ x.di }}</span>{{ x.d }}
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <div style="position:absolute; z-index:4; right:{{ zoomRight }}; bottom:{{ zoomBottom }}; display:flex; flex-direction:column; background:#fff; border-radius:12px; box-shadow:0 8px 24px -8px rgba(29,43,32,0.4); overflow:hidden">
+    <button onClick="{{ zoomIn }}" title="Zoomer" style="width:44px; height:44px; border:0; border-bottom:1px solid rgba(29,43,32,0.08); background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center" style-hover="background:#f2f5ea"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">add</span></button>
+    <button onClick="{{ zoomOut }}" title="Dézoomer" style="width:44px; height:44px; border:0; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center" style-hover="background:#f2f5ea"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">remove</span></button>
+  </div>
+
+  <div style="position:absolute; z-index:4; left:{{ tlLeft }}; right:{{ tlRight }}; bottom:28px; padding:14px 18px 12px; background:#fff; border-radius:16px; box-shadow:0 12px 40px -12px rgba(29,43,32,0.35); display:flex; flex-direction:column; gap:10px">
+    <div style="display:flex; align-items:center; gap:12px">
+      <sc-if value="{{ canPlay }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ togglePlay }}" title="{{ playTitle }}" style="flex:none; width:40px; height:40px; border:0; border-radius:50%; background:#1d2b20; color:#fbfcf7; cursor:pointer; display:flex; align-items:center; justify-content:center" style-hover="background:#2f5a3c">
+          <span style="font-family:'Material Symbols Outlined'; font-size:22px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:22px; overflow:hidden">{{ playIcon }}</span>
+        </button>
+      </sc-if>
+      <div style="flex:1; min-width:0">
+        <div style="font-size:14px; font-weight:600">{{ tlTitle }}</div>
+        <div style="font-size:12px; color:#5d6b60">{{ tlSub }}</div>
+      </div>
+      <sc-if value="{{ hasWin }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ clearWin }}" style="flex:none; height:34px; padding:0 14px; border:1px solid rgba(29,43,32,0.18); border-radius:999px; background:#fff; cursor:pointer; font-size:13px; white-space:nowrap" style-hover="border-color:rgba(29,43,32,0.4)">Toute la période</button>
+      </sc-if>
+    </div>
+    <div style="display:flex; align-items:flex-end; gap:{{ barGap }}; height:44px">
+      <sc-for list="{{ bars }}" as="b" hint-placeholder-count="30">
+        <button onClick="{{ b.pick }}" title="{{ b.t }}" style="flex:1; min-width:0; height:{{ b.h }}; padding:0; border:0; border-radius:2px; background:{{ b.bg }}; cursor:pointer"></button>
+      </sc-for>
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:12px; font-size:11px; color:#7a877c"><span>{{ tlStart }}</span><span>{{ tlEnd }}</span></div>
+  </div>
+
+  <sc-if value="{{ hasSheet }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; z-index:8; top:{{ sh.top }}; right:{{ sh.right }}; bottom:{{ sh.bottom }}; left:{{ sh.left }}; width:{{ sh.width }}; display:flex; flex-direction:column; background:#fff; border-radius:{{ sh.radius }}; box-shadow:0 18px 50px -12px rgba(29,43,32,0.4); overflow:hidden">
+      <div style="flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 20px 14px; border-bottom:1px solid rgba(29,43,32,0.08)">
+        <div style="min-width:0">
+          <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#2f5a3c">{{ sheetKicker }}</div>
+          <div style="margin-top:6px; font-family:'Newsreader',serif; font-size:26px; line-height:1.1; letter-spacing:-0.01em">{{ sheetTitle }}</div>
+        </div>
+        <button onClick="{{ closeSheet }}" title="Fermer" style="flex:none; width:36px; height:36px; border:0; border-radius:50%; background:#f2f5ea; cursor:pointer; display:flex; align-items:center; justify-content:center" style-hover="background:#e6ecd6">
+          <span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">close</span>
+        </button>
+      </div>
+
+      <div style="flex:1; min-height:0; overflow-y:auto; padding:18px 20px 24px; display:flex; flex-direction:column; gap:20px">
+        <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ rp.hasPhoto }}" hint-placeholder-val="{{ true }}">
+            <div style="aspect-ratio:16/10; border-radius:12px; background:repeating-linear-gradient(135deg,#eef1e6 0 10px,#e6ecd6 10px 20px); display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:11px; color:#5d6b60">photo envoyée par l'habitant</div>
+          </sc-if>
+          <sc-if value="{{ rp.noPhoto }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; gap:10px; padding:14px 16px; border-radius:12px; background:#f2f5ea; font-size:13px; color:#5d6b60">
+              <span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden; flex:none">no_photography</span>Pas de photo : signalement reçu par appel
+            </div>
+          </sc-if>
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <div style="display:flex; flex-wrap:wrap; gap:6px">
+              <sc-for list="{{ rp.tags }}" as="t" hint-placeholder-count="2">
+                <span style="padding:3px 10px; border-radius:999px; background:{{ t.bg }}; color:{{ t.fg }}; font-size:12px; font-weight:500">{{ t.l }}</span>
+              </sc-for>
+            </div>
+            <div style="font-size:18px; font-weight:600">{{ rp.type }}</div>
+            <div style="font-size:14px; color:#34453a">{{ rp.place }}</div>
+          </div>
+          <div style="display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 16px; font-size:13px">
+            <sc-for list="{{ rp.meta }}" as="m" hint-placeholder-count="4">
+              <span style="color:#7a877c">{{ m.k }}</span><span>{{ m.v }}</span>
+            </sc-for>
+          </div>
+          <sc-if value="{{ rp.hasSite }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ rp.openSite }}" style="display:flex; align-items:center; gap:10px; padding:12px 14px; border:1px solid rgba(29,43,32,0.14); border-radius:12px; background:#fff; cursor:pointer; text-align:left; font-size:13px" style-hover="border-color:rgba(29,43,32,0.4)">
+              <span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden; color:#a14a26; flex:none">repeat</span>
+              <span style="flex:1; min-width:0">{{ rp.siteLine }}</span>
+              <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; color:#7a877c; flex:none">chevron_right</span>
+            </button>
+          </sc-if>
+          <sc-if value="{{ rp.pending }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-wrap:wrap; gap:8px">
+              <sc-for list="{{ rp.actions }}" as="a" hint-placeholder-count="2">
+                <button onClick="{{ a.go }}" style="display:flex; align-items:center; gap:8px; height:44px; padding:0 16px 0 12px; border:1px solid {{ a.bd }}; border-radius:999px; background:{{ a.bg }}; color:{{ a.fg }}; cursor:pointer; font-size:14px; font-weight:500">
+                  <span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">{{ a.i }}</span>{{ a.l }}
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ rp.done }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:12px; background:#e6ecd6; font-size:13px; color:#2f5a3c">
+              <span style="display:flex; align-items:center; gap:8px; font-weight:500"><span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">check</span>{{ rp.doneLabel }}</span>
+              <button onClick="{{ rp.undo }}" style="border:0; background:none; padding:2px 0; cursor:pointer; font-size:13px; color:#1d2b20; text-decoration:underline">Annuler</button>
+            </div>
+          </sc-if>
+          <div style="display:flex; flex-direction:column">
+            <div style="margin-bottom:8px; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">Historique</div>
+            <sc-for list="{{ rp.hist }}" as="h" hint-placeholder-count="4">
+              <div style="display:grid; grid-template-columns:10px minmax(0,1fr); gap:12px; padding:9px 0; border-top:1px solid rgba(29,43,32,0.06)">
+                <span style="width:8px; height:8px; margin-top:6px; border-radius:50%; background:{{ h.dot }}; display:block"></span>
+                <span style="display:flex; flex-direction:column; gap:2px; min-width:0">
+                  <span style="font-size:13px; line-height:1.4">{{ h.t }}</span>
+                  <span style="font-size:11px; color:#7a877c">{{ h.at }}</span>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+          <button onClick="{{ goInbox }}" style="align-self:flex-start; display:flex; align-items:center; gap:6px; border:0; background:none; padding:4px 0; cursor:pointer; font-size:13px; color:#2f5a3c" style-hover="color:#b85a32">Ouvrir dans Signalements<span style="font-family:'Material Symbols Outlined'; font-size:16px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:16px; overflow:hidden">arrow_forward</span></button>
+        </sc-if>
+
+        <sc-if value="{{ isSector }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:13px; color:#5d6b60">{{ sc.team }}</div>
+          <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px">
+            <sc-for list="{{ sc.stats }}" as="k" hint-placeholder-count="3">
+              <div style="display:flex; flex-direction:column; gap:4px; min-width:0">
+                <span style="font-family:'Newsreader',serif; font-size:32px; line-height:1; color:{{ k.c }}; font-variant-numeric:tabular-nums">{{ k.v }}</span>
+                <span style="font-size:12px; line-height:1.3; color:#5d6b60">{{ k.l }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px">
+            <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">Signalements par semaine</div>
+            <svg viewBox="0 0 300 64" preserveAspectRatio="none" style="width:100%; height:64px; display:block; overflow:visible">
+              <polyline points="{{ sc.pts }}" fill="none" stroke="#2f5a3c" style="stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke"></polyline>
+            </svg>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#7a877c"><span>{{ sc.from }}</span><span>Cette semaine</span></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">Types les plus signalés</div>
+            <sc-for list="{{ sc.types }}" as="x" hint-placeholder-count="3">
+              <div style="display:flex; flex-direction:column; gap:6px">
+                <div style="display:flex; justify-content:space-between; gap:12px; font-size:13px"><span>{{ x.l }}</span><span style="color:#5d6b60; font-variant-numeric:tabular-nums">{{ x.p }}</span></div>
+                <div style="height:6px; border-radius:999px; background:#eef1e6; overflow:hidden"><div style="height:100%; width:{{ x.w }}; background:#2f5a3c; border-radius:999px"></div></div>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ sc.hasSites }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column">
+              <div style="margin-bottom:6px; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">Dépôts récurrents</div>
+              <sc-for list="{{ sc.sites }}" as="x" hint-placeholder-count="2">
+                <button onClick="{{ x.pick }}" style="display:flex; align-items:center; gap:10px; width:100%; padding:11px 0; border:0; border-top:1px solid rgba(29,43,32,0.06); background:none; cursor:pointer; text-align:left; font-size:14px" style-hover="color:#2f5a3c">
+                  <span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden; color:#a14a26; flex:none">repeat</span>
+                  <span style="flex:1; min-width:0">{{ x.n }}</span>
+                  <span style="font-size:13px; color:#5d6b60; font-variant-numeric:tabular-nums">{{ x.c }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <button onClick="{{ goSectors }}" style="align-self:flex-start; display:flex; align-items:center; gap:8px; height:44px; padding:0 18px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; cursor:pointer; font-size:14px; font-weight:500" style-hover="background:#2f5a3c">Fiche du secteur<span style="font-family:'Material Symbols Outlined'; font-size:18px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:18px; overflow:hidden">arrow_forward</span></button>
+        </sc-if>
+
+        <sc-if value="{{ isSite }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:13px; color:#5d6b60">{{ st.sub }}</div>
+          <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px">
+            <sc-for list="{{ st.stats }}" as="k" hint-placeholder-count="3">
+              <div style="display:flex; flex-direction:column; gap:4px; min-width:0">
+                <span style="font-family:'Newsreader',serif; font-size:26px; line-height:1.05; font-variant-numeric:tabular-nums">{{ k.v }}</span>
+                <span style="font-size:12px; line-height:1.3; color:#5d6b60">{{ k.l }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex; flex-direction:column">
+            <div style="margin-bottom:6px; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#7a877c">Signalements à cet endroit</div>
+            <sc-for list="{{ st.list }}" as="x" hint-placeholder-count="5">
+              <button onClick="{{ x.pick }}" style="display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; width:100%; padding:11px 0; border:0; border-top:1px solid rgba(29,43,32,0.06); background:none; cursor:pointer; text-align:left" style-hover="color:#2f5a3c">
+                <span style="font-size:14px"><strong style="font-weight:600; font-variant-numeric:tabular-nums">{{ x.c }}</strong> · {{ x.t }}</span>
+                <span style="padding:2px 9px; border-radius:999px; background:{{ x.bg }}; color:{{ x.fg }}; font-size:11px; font-weight:500; white-space:nowrap">{{ x.st }}</span>
+                <span style="font-size:12px; color:#7a877c">{{ x.d }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <button onClick="{{ goCampaigns }}" style="align-self:flex-start; display:flex; align-items:center; gap:8px; height:44px; padding:0 18px 0 14px; border:0; border-radius:999px; background:#1d2b20; color:#fbfcf7; cursor:pointer; font-size:14px; font-weight:500" style-hover="background:#2f5a3c"><span style="font-family:'Material Symbols Outlined'; font-size:20px; line-height:1; font-feature-settings:'liga'; display:inline-block; width:20px; overflow:hidden">cleaning_services</span>Proposer une campagne de nettoyage</button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:820},&quot;role&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Administrateur&quot;,&quot;Superviseur&quot;,&quot;Agent de vérification&quot;],&quot;default&quot;:&quot;Administrateur&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;perimeter&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;all&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;go&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(page: string) =&gt; void&quot;}}">
+const TEAMS = [["GIE Kènèya Saniya", 1, 9], ["Association Sya Propre", 10, 17], ["GIE Faso Djigui", 18, 25], ["Coopérative Wassa", 26, 33]];
+const ZC = ["#4f7a55", "#4f7390", "#7a6390", "#8a7d45"];
+const teamOf = s => TEAMS.findIndex(t => s >= t[1] && s <= t[2]);
+const ZONES = { z1: 0, z2: 1, z3: 2, z4: 3 };
+const HOT = { 1: 1.7, 3: 1.2, 5: 1.3, 9: 1.6, 14: 1.9, 17: 1.1, 22: 2.4, 25: 1.5, 30: 1.1 };
+const W = s => HOT[s] || (0.55 + (s * 7 % 5) * 0.07);
+const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const pickW = (r, ws) => { let x = r() * ws.reduce((a, b) => a + b, 0); for (let i = 0; i < ws.length; i++) { x -= ws[i]; if (x <= 0) return i; } return ws.length - 1; };
+const TYPES = ["Dépôt sauvage", "Bac qui déborde", "Caniveau bouché", "Déchets plastiques", "Autre"];
+const TYW = [.34, .24, .18, .17, .07];
+const CH = [["Appel", "Reçu par appel"], ["SMS", "Reçu par SMS"], ["WhatsApp", "Reçu par WhatsApp"], ["Site web", "Reçu via le site web"]];
+const CHW = [.31, .27, .29, .13];
+const PLACES = ["devant le marché", "près de l'école primaire", "au carrefour principal", "près de la gare routière", "derrière le centre de santé", "au rond-point", "près du terrain de football", "devant la mosquée", "le long du caniveau principal", "à côté de la station-service"];
+const DAYS = 90, NOW_H = 10.33, LAST = DAYS - 1;
+const fD = (d, o) => new Date(2026, 8, 10 + d).toLocaleDateString("fr-FR", o);
+const dShort = d => fD(d, { day: "numeric", month: "short" });
+const dLong = d => fD(d, { weekday: "short", day: "numeric", month: "short" });
+const hm = h => { const H = Math.floor(h), M = Math.floor((h - H) * 60); return H + " h " + String(M).padStart(2, "0"); };
+const fmt = x => Number(x).toLocaleString("fr-FR");
+const ago = h => h < 1 ? Math.max(1, Math.round(h * 60)) + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " jours";
+const CEN = Array.from({ length: 33 }, (_, i) => { const s = i + 1, a = s * 2.39996, r = 0.0098 * Math.sqrt(s - 0.6); return [11.178 + r * Math.sin(a), -4.296 + r * Math.cos(a) * 1.02]; });
+const SITES = [["Rue de l'école", 22], ["Berges du Houet", 9], ["Marché du secteur 14", 14], ["Carrefour de Colma", 25], ["Abords de la gare routière", 1], ["Caniveau de l'avenue de la Nation", 5], ["Terrain vague derrière le marché", 30], ["Bas-fond du secteur 17", 17], ["Passage à niveau", 3]]
+  .map(([n, s], i) => ({ id: i, n, s, lat: CEN[s - 1][0] + 0.0028 * Math.cos(i * 2.1), lng: CEN[s - 1][1] + 0.0028 * Math.sin(i * 2.1) }));
+const BUY = [["Rachat plastique — Accart-ville", 3, "environ 1,2 t par mois"], ["Coopérative Wassa — secteur 28", 28, "environ 800 kg par mois"], ["Point de rachat — marché de Colma", 25, "environ 600 kg par mois"], ["Point de rachat — secteur 12", 12, "environ 450 kg par mois"], ["Centre de tri — secteur 19", 19, "environ 2 t par mois"]]
+  .map(([n, s, k], i) => ({ n, s: "Secteur " + s + " · " + k, lat: CEN[s - 1][0] - 0.0022 * Math.sin(i + 1), lng: CEN[s - 1][1] + 0.0022 * Math.cos(i + 1) }));
+const mult = (s, d) => s === 22 ? 1 + 2.2 / (1 + Math.exp(-(d - 66) / 3)) : s === 9 ? 1 + 1.6 * Math.exp(-(((d - 42) / 7) ** 2)) : s === 5 ? (d < 48 ? 1.5 : 0.6) : s === 30 ? 0.8 + 0.9 * d / LAST : s === 14 && d % 7 === 2 ? 1.6 : 1;
+const REP = (() => {
+  const r = rng(909), out = [];
+  const mk = (o, j) => { const site = o.site != null ? SITES[o.site] : null, b = site ? [site.lat, site.lng] : CEN[o.s - 1]; o.lat = b[0] + (r() + r() - 1) * j; o.lng = b[1] + (r() + r() - 1) * j; o.ageH = (LAST - o.d) * 24 + NOW_H - o.h; return o; };
+  for (let d = 0; d < DAYS; d++) for (let s = 1; s <= 33; s++) {
+    const wk = (d + 3) % 7 >= 5 ? 0.75 : 1, lam = W(s) * 0.5 * mult(s, d) * wk * (d === LAST ? 0.4 : 1);
+    let k = 0, p = 1; const L = Math.exp(-lam); do { k++; p *= r(); } while (p > L); k--;
+    const sites = SITES.filter(x => x.s === s);
+    for (let i = 0; i < k; i++) {
+      const site = sites.length && r() < 0.45 ? sites[Math.floor(r() * sites.length)] : null;
+      const h = d === LAST ? 6 + r() * 4.2 : 6 + r() * 14, ageH = (LAST - d) * 24 + NOW_H - h;
+      let st, late = false, team = true;
+      if (ageH < 6 && r() < 0.6) { st = "Nouveau"; team = false; }
+      else if (ageH < 72) { st = r() < 0.5 ? "En cours" : "Traité"; late = st === "En cours" && ageH > 48; }
+      else { st = r() < 0.97 ? "Traité" : "En cours"; late = st === "En cours"; }
+      out.push(mk({ d, h, s, st, late, team, urgent: st !== "Traité" && r() < 0.04, ty: site ? (r() < 0.8 ? 0 : pickW(r, TYW)) : pickW(r, TYW), ch: pickW(r, CHW), site: site ? site.id : null, pl: site ? site.n : PLACES[Math.floor(r() * PLACES.length)] }, site ? 0.0007 : 0.0065));
+    }
+  }
+  [
+    { c: "FP-2519", d: LAST, h: 10.25, s: 22, site: 0, ty: 0, st: "Nouveau", team: false, urgent: true, ch: 2, pl: "Devant l'école" },
+    { c: "FP-2521", d: LAST, h: 10.18, s: 22, site: 0, ty: 0, st: "Nouveau", team: false, dup: "FP-2519", ch: 1, pl: "Rue de l'école" },
+    { c: "FP-2512", d: LAST, h: 7.1, s: 14, site: 2, ty: 1, st: "Nouveau", team: false, ch: 0, pl: "Marché du secteur 14" },
+    { c: "FP-2498", d: LAST - 1, h: 14.3, s: 5, site: null, ty: 2, st: "En cours", team: true, ch: 3, pl: "Avenue de la Nation" },
+    { c: "FP-2481", d: LAST - 1, h: 4.3, s: 22, site: null, ty: 2, st: "En cours", team: true, ch: 2, pl: "Près du marché" },
+    { c: "FP-2477", d: LAST - 2, h: 6.3, s: 9, site: 1, ty: 3, st: "En cours", team: true, late: true, ch: 0, pl: "Berges du Houet" }
+  ].forEach(o => out.push(mk(o, 0.0006)));
+  out.sort((a, b) => (b.d * 24 + b.h) - (a.d * 24 + a.h));
+  const used = new Set(out.filter(o => o.c).map(o => o.c)); let n = 2520;
+  out.forEach(o => { if (o.c) return; while (used.has("FP-" + n)) n--; o.c = "FP-" + n--; o.pl = o.pl[0].toUpperCase() + o.pl.slice(1); });
+  return out;
+})();
+const BY = Object.fromEntries(REP.map(o => [o.c, o]));
+const STC = { "Nouveau": ["#f7ece5", "#a14a26"], "En cours": ["#f5efdc", "#7d6216"], "Traité": ["#e6ecd6", "#2f5a3c"], "Validé": ["#eef1e6", "#2f5a3c"] };
+const PERIODS = [[7, "7 jours"], [30, "30 jours"], [90, "90 jours"]];
+const URGS = [["all", "Tous"], ["urgent", "Urgents"], ["late", "En retard"]];
+const LAYERS = [
+  ["heat", "Carte de chaleur", "local_fire_department", "Où se concentrent les signalements"],
+  ["pts", "Signalements", "location_on", "Un point par signalement"],
+  ["rec", "Dépôts récurrents", "repeat", "3 signalements ou plus au même endroit"],
+  ["sec", "Limites des 33 secteurs", "grid_view", "Avec numéros de secteur"],
+  ["zones", "Zones des pré-collecteurs", "groups", "Une couleur par équipe"],
+  ["buy", "Points de rachat plastique", "recycling", BUY.length + " points"]
+];
+const LS = "fasoplast-carte";
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    let sv = {};
+    try { sv = JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) {}
+    this.state = {
+      period: sv.period || 30, urg: "all", off: sv.off || {}, layers: sv.layers || { heat: true, pts: true, rec: true, sec: true, zones: false, buy: false },
+      win: null, playing: false, sel: null, q: "", qErr: "", handled: {}, w: 1200, filtersOpen: false
+    };
+    this.frame = React.createRef();
+    this.root = React.createRef();
+  }
+  componentDidMount() {
+    this.onMsg = e => {
+      const f = this.frame.current; if (!f || e.source !== f.contentWindow || !e.data) return;
+      if (e.data.fp === "carte-ready") { this.sent = null; this.push(); }
+      if (e.data.fp === "pick") this.setState({ sel: { k: e.data.k, id: e.data.id }, filtersOpen: false });
+    };
+    window.addEventListener("message", this.onMsg);
+    if (this.root.current && window.ResizeObserver) {
+      this.ro = new ResizeObserver(([en]) => { const w = Math.round(en.contentRect.width); if (Math.abs(w - this.state.w) > 4) this.setState({ w }); });
+      this.ro.observe(this.root.current);
+    }
+    this.push();
+  }
+  componentDidUpdate() { this.push(); }
+  componentWillUnmount() { window.removeEventListener("message", this.onMsg); this.ro && this.ro.disconnect(); clearInterval(this.timer); }
+  push() {
+    const f = this.frame.current; if (!f || !f.contentWindow || !this.mapData) return;
+    const k = JSON.stringify(this.mapData); if (k === this.sent) return;
+    this.sent = k; f.contentWindow.postMessage(this.mapData, "*");
+  }
+  save(p) { try { const c = JSON.parse(localStorage.getItem(LS) || "{}"); localStorage.setItem(LS, JSON.stringify({ ...c, ...p })); } catch (e) {} }
+  go(k) { const g = this.props.go; if (typeof g === "function") g(k); }
+  stop() { clearInterval(this.timer); this.timer = null; }
+  togglePlay() {
+    if (this.timer) { this.stop(); this.setState({ playing: false }); return; }
+    const P = this.state.period, first = DAYS - P + 6;
+    this.setState(s => ({ playing: true, win: s.win == null || s.win >= LAST ? first : s.win }));
+    this.timer = setInterval(() => this.setState(s => {
+      const nw = (s.win == null ? first : s.win) + 1;
+      if (nw >= LAST) { this.stop(); return { win: LAST, playing: false }; }
+      return { win: nw };
+    }), 650);
+  }
+  eff(o) {
+    const h = this.state.handled[o.c]; if (!h) return o;
+    const e = { ...o, act: h };
+    if (h.a === "assign") { e.team = true; e.st = "En cours"; }
+    if (h.a === "validate") e.st = "Validé";
+    if (h.a === "merge") e.merged = true;
+    if (h.a === "remind") e.reminded = true;
+    return e;
+  }
+  kind(o) { return (o.urgent && o.st !== "Traité") || o.late ? "h" : !o.team ? "n" : o.st === "Traité" ? "t" : "o"; }
+  renderVals() {
+    const s = this.state, role = this.props.role || "Administrateur", agent = role === "Agent de vérification";
+    const small = s.w < 820;
+    const per = this.props.perimeter || "all";
+    let inScope = () => true, scopeName = "toute la commune";
+    if (per in ZONES) { const t = TEAMS[ZONES[per]]; inScope = x => x >= t[1] && x <= t[2]; scopeName = "secteurs " + t[1] + " à " + t[2]; }
+    else if (/^s\d+$/.test(per)) { const n = +per.slice(1); inScope = x => x === n; scopeName = "secteur " + n; }
+    const scope = CEN.map((_, i) => i + 1).filter(inScope);
+    const P = s.period, start = DAYS - P;
+    const [a, b] = s.win != null ? [s.win - 6, s.win] : [start, LAST];
+    const len = b - a + 1;
+    const passU = o => s.urg === "all" || (s.urg === "urgent" ? o.urgent && o.st !== "Traité" : o.late);
+    const all = REP.map(o => this.eff(o)).filter(o => !o.merged);
+    const base0 = all.filter(o => inScope(o.s) && passU(o));
+    const base = base0.filter(o => !s.off[o.ty]);
+    const inR = base.filter(o => o.d >= a && o.d <= b);
+    const prevR = base.filter(o => o.d >= a - len && o.d < a);
+    const rangeLabel = s.win != null ? "du " + dShort(a) + " au " + dShort(b) : P + " derniers jours";
+
+    const byDay = Array(DAYS).fill(0); base.forEach(o => byDay[o.d]++);
+    const mx = Math.max(1, ...byDay.slice(start));
+    const bars = byDay.slice(start).map((n, i) => {
+      const d = start + i, on = d >= a && d <= b;
+      return { h: Math.max(4, n / mx * 100) + "%", bg: s.win == null ? "#9fb08a" : on ? "#1d2b20" : "#dfe5d2", t: dLong(d) + " · " + n + " signalements", pick: () => { this.stop(); this.setState({ win: Math.max(start + 6, d), playing: false }); } };
+    });
+
+    const cnt = {}, pcnt = {}; inR.forEach(o => cnt[o.s] = (cnt[o.s] || 0) + 1); prevR.forEach(o => pcnt[o.s] = (pcnt[o.s] || 0) + 1);
+    const delta = (n, p) => { if (!p) return { d: "nouveau", di: "trending_up", dc: "#a14a26" }; const v = Math.round((n - p) / p * 100); return { d: (v >= 0 ? "+" : "−") + Math.abs(v) + " %", di: v >= 0 ? "trending_up" : "trending_down", dc: Math.abs(v) < 5 ? "#5d6b60" : v > 0 ? "#a14a26" : "#2f5a3c" }; };
+    const top = scope.map(x => ({ s: x, n: cnt[x] || 0, p: pcnt[x] || 0 })).sort((x, y) => y.n - x.n).slice(0, 5).map((x, i) => ({ r: i + 1, s: x.s, team: TEAMS[teamOf(x.s)][0], n: fmt(x.n), ...delta(x.n, x.p), pick: () => this.setState({ sel: { k: "sector", id: x.s } }) }));
+
+    const sc = {}; inR.forEach(o => { if (o.site != null) sc[o.site] = (sc[o.site] || 0) + 1; });
+    const sel = s.sel;
+    const rec = SITES.filter(x => (sc[x.id] || 0) >= 3).map(x => ({ id: x.id, lat: x.lat, lng: x.lng, n: sc[x.id], t: x.n, on: !!sel && sel.k === "site" && sel.id === x.id }));
+
+    let selPt = null, selSector = null;
+    if (sel && sel.k === "report" && BY[sel.id]) selPt = [BY[sel.id].lat, BY[sel.id].lng];
+    if (sel && sel.k === "site") selPt = [SITES[sel.id].lat, SITES[sel.id].lng];
+    if (sel && sel.k === "sector") selSector = sel.id;
+    const sheet = !!(sel && (sel.k !== "report" || BY[sel.id]));
+    const wideSheet = sheet && !small;
+    this.mapData = {
+      fp: "carte", centers: CEN, team: CEN.map((_, i) => teamOf(i + 1)), layers: s.layers, scope, selSector,
+      pts: inR.map(o => [+o.lat.toFixed(5), +o.lng.toFixed(5), this.kind(o), o.c]),
+      ptsKey: [a, b, JSON.stringify(s.off), s.urg, per, s.layers.pts, s.layers.heat, Object.keys(s.handled).join()].join("|"),
+      alpha: Math.min(0.55, 0.55 * Math.pow(7 / len, 0.7)), rec, buy: BUY, selPt,
+      selKey: sel ? sel.k + ":" + sel.id : null,
+      pad: [[small ? 16 : 340, 24], [wideSheet ? 400 : 24, small ? 150 : 180]]
+    };
+
+    const tyCount = TYPES.map(() => 0); base0.filter(o => o.d >= a && o.d <= b).forEach(o => tyCount[o.ty]++);
+    const vals = {
+      root: this.root, frame: this.frame, small,
+      showLeft: !small || s.filtersOpen, showFiltersBtn: small && !s.filtersOpen,
+      leftW: small ? "min(340px, calc(100% - 32px))" : "308px",
+      openFilters: () => this.setState({ filtersOpen: true }), closeFilters: () => this.setState({ filtersOpen: false }),
+      countLine: fmt(inR.length) + " signalements · " + rangeLabel + " · " + scopeName, countShort: fmt(inR.length),
+      q: s.q, qErr: s.qErr, hasQErr: !!s.qErr, qBorder: s.qErr ? "#b85a32" : "rgba(29,43,32,0.16)",
+      onQ: e => this.setState({ q: e.target.value, qErr: "" }),
+      onQKey: e => {
+        if (e.key !== "Enter") return;
+        let v = s.q.trim().toUpperCase().replace(/\s+/g, "");
+        if (/^\d+$/.test(v)) v = "FP-" + v; else if (/^FP\d/.test(v)) v = "FP-" + v.slice(2);
+        if (BY[v]) this.setState({ sel: { k: "report", id: v }, qErr: "", filtersOpen: false });
+        else this.setState({ qErr: v ? "Aucun signalement " + v : "" });
+      },
+      periods: PERIODS.map(([v, l]) => ({ l, bg: v === P ? "#1d2b20" : "transparent", fg: v === P ? "#fbfcf7" : "#34453a", pick: () => { this.stop(); this.setState({ period: v, win: null, playing: false }); this.save({ period: v }); } })),
+      urgs: URGS.map(([v, l]) => ({ l, bg: v === s.urg ? "#1d2b20" : "transparent", fg: v === s.urg ? "#fbfcf7" : "#34453a", pick: () => this.setState({ urg: v }) })),
+      types: TYPES.map((l, i) => { const on = !s.off[i]; return { l, n: fmt(tyCount[i]), bg: on ? "#1d2b20" : "#fff", bd: on ? "#1d2b20" : "rgba(29,43,32,0.3)", op: on ? 1 : 0, toggle: () => { const off = { ...s.off, [i]: on }; if (!on) delete off[i]; this.setState({ off }); this.save({ off }); } }; }),
+      layers: LAYERS.map(([k, l, i, sub]) => { const on = !!s.layers[k]; return { l, i, sub, track: on ? "#2f5a3c" : "#d5dccb", knob: on ? "14px" : "0px", toggle: () => { const layers = { ...s.layers, [k]: !on }; this.setState({ layers }); this.save({ layers }); } }; }),
+      heatOn: !!s.layers.heat, ptsOn: !!s.layers.pts, zonesOn: !!s.layers.zones,
+      teamLegend: TEAMS.map((t, i) => ({ n: t[0], z: "secteurs " + t[1] + " à " + t[2], c: ZC[i] })),
+      showSummary: !small && !sheet, top, cmpLine: rangeLabel + ", évolution par rapport à la période précédente",
+      zoomRight: wideSheet ? "392px" : "16px", zoomBottom: small ? "150px" : "176px",
+      zoomIn: () => this.frame.current && this.frame.current.contentWindow.postMessage({ fp: "zoom", d: 1 }, "*"),
+      zoomOut: () => this.frame.current && this.frame.current.contentWindow.postMessage({ fp: "zoom", d: -1 }, "*"),
+      tlLeft: small ? "16px" : "340px", tlRight: wideSheet ? "392px" : "16px",
+      canPlay: P > 7, playIcon: s.playing ? "pause" : "play_arrow", playTitle: s.playing ? "Pause" : "Lire semaine par semaine",
+      togglePlay: () => this.togglePlay(),
+      hasWin: s.win != null, clearWin: () => { this.stop(); this.setState({ win: null, playing: false }); },
+      tlTitle: s.win != null ? "Semaine du " + dShort(a) + " au " + dShort(b) : "Évolution sur " + P + " jours",
+      tlSub: fmt(inR.length) + " signalements" + (s.win == null && P > 7 ? " · cliquez une barre ou lancez la lecture" : ""),
+      bars, barGap: P === 90 ? "1px" : "3px", tlStart: dShort(start), tlEnd: "Aujourd'hui",
+      hasSheet: sheet, closeSheet: () => this.setState({ sel: null }),
+      sh: small ? { top: "auto", right: "0px", bottom: "0px", left: "0px", width: "auto", radius: "18px 18px 0 0" } : { top: "16px", right: "16px", bottom: "28px", left: "auto", width: "360px", radius: "16px" },
+      sheetKicker: "", sheetTitle: "", isReport: false, isSector: false, isSite: false, rp: {}, sc: {}, st: {},
+      goInbox: () => this.go("inbox"), goSectors: () => this.go("sectors"), goCampaigns: () => this.go("campaigns")
+    };
+    if (small && sheet) vals.sh.top = "38%";
+    if (sheet) Object.assign(vals, sel.k === "report" ? this.reportVals(sel.id, agent, inR) : sel.k === "sector" ? this.sectorVals(sel.id, all, a, b, len, cnt, pcnt) : this.siteVals(sel.id, all, a, b, rangeLabel));
+    return vals;
+  }
+  reportVals(id, agent, inR) {
+    const o = this.eff(BY[id]), h = o.act, ti = teamOf(o.s), team = TEAMS[ti][0];
+    const tags = [{ l: o.st, bg: STC[o.st][0], fg: STC[o.st][1] }];
+    if (o.urgent && o.st !== "Traité") tags.push({ l: "Urgent", bg: "#b85a32", fg: "#fbfcf7" });
+    if (o.late) tags.push({ l: "En retard", bg: "#f5efdc", fg: "#7d6216" });
+    if (o.dup) tags.push({ l: "Doublon possible de " + o.dup, bg: "#eef1e6", fg: "#5d6b60" });
+    const acts = [];
+    const A = (a, l, i, label, what) => acts.push({ a, l, i, label, what });
+    if (o.st !== "Traité") {
+      if (agent) { if (o.st === "Nouveau") A("validate", "Valider", "fact_check", "Validé, prêt à affecter", "a validé " + o.c); if (o.dup) A("merge", "Fusionner avec " + o.dup, "content_copy", "Fusionné avec " + o.dup, ""); }
+      else {
+        if (!o.team) A("assign", "Affecter à " + team, "person_add", "Affecté à " + team, "");
+        if (o.late) A("remind", "Relancer l'équipe", "sms", "Relance SMS envoyée à " + team, "");
+        if (o.dup) A("merge", "Fusionner avec " + o.dup, "content_copy", "Fusionné avec " + o.dup, "");
+      }
+    }
+    const t0 = o.d * 24 + o.h, at = x => { const T = t0 + x, d = Math.floor(T / 24); return dLong(d) + " · " + hm(T - d * 24); };
+    const num = +o.c.slice(3), ev = [[0, CH[o.ch][1]]];
+    if (o.st !== "Nouveau" || (h && h.a === "assign")) { ev.push([0.6, "Vérifié par Issouf TRAORÉ"]); ev.push([1.3, "Affecté à " + team]); }
+    if (o.late) ev.push([48, "Relance automatique : aucune intervention depuis 48 h"]);
+    if (o.st === "Traité") { const x = Math.min(o.ageH - 0.5, 6 + num % 30); ev.push([x, "Intervention terminée avec photo · " + team]); ev.push([x + 0.1, "SMS de clôture envoyé à l'habitant"]); }
+    const hist = ev.filter(e => e[0] <= o.ageH).map(e => ({ t: e[1], at: at(e[0]), dot: "#9fb08a" }));
+    if (h) hist.push({ t: "Vous · " + h.label, at: "À l'instant", dot: "#2f5a3c" });
+    hist.reverse(); hist[0] && !h && (hist[0].dot = "#2f5a3c");
+    const siteN = o.site != null ? inR.filter(x => x.site === o.site).length : 0;
+    return {
+      isReport: true, sheetKicker: "Signalement", sheetTitle: o.c,
+      rp: {
+        hasPhoto: o.ch !== 0, noPhoto: o.ch === 0, tags, type: o.ty === 4 ? "Autre problème de déchets" : TYPES[o.ty],
+        place: "Secteur " + o.s + " · " + o.pl,
+        meta: [
+          { k: "Reçu", v: dLong(o.d) + " à " + hm(o.h) + " (il y a " + ago(o.ageH) + ")" },
+          { k: "Canal", v: CH[o.ch][0] },
+          { k: "Habitant", v: "+226 7" + (num % 10) + " •• •• " + String(num % 100).padStart(2, "0") },
+          { k: "Équipe", v: team }
+        ],
+        hasSite: o.site != null, siteLine: "Dépôt récurrent : " + siteN + " signalement" + (siteN > 1 ? "s" : "") + " à cet endroit sur la période",
+        openSite: () => this.setState({ sel: { k: "site", id: o.site } }),
+        pending: !h && acts.length > 0, done: !!h, doneLabel: h ? h.label : "",
+        actions: acts.map((x, i) => ({ l: x.l, i: x.i, bg: i ? "#fff" : "#1d2b20", fg: i ? "#1d2b20" : "#fbfcf7", bd: i ? "rgba(29,43,32,0.18)" : "#1d2b20", go: () => this.setState(st => ({ handled: { ...st.handled, [o.c]: { a: x.a, label: x.label } } })) })),
+        undo: () => this.setState(st => { const hh = { ...st.handled }; delete hh[o.c]; return { handled: hh }; }),
+        hist
+      }
+    };
+  }
+  sectorVals(x, all, a, b, len, cnt, pcnt) {
+    const mine = all.filter(o => o.s === x && !this.state.off[o.ty]);
+    const n = mine.filter(o => o.d >= a && o.d <= b).length, p = mine.filter(o => o.d >= a - len && o.d < a).length;
+    const v = p ? Math.round((n - p) / p * 100) : 0;
+    const open = mine.filter(o => o.st !== "Traité").length;
+    const weeks = Array.from({ length: 12 }, (_, i) => { const e = LAST - 7 * (11 - i); return mine.filter(o => o.d > e - 7 && o.d <= e).length; });
+    const wm = Math.max(1, ...weeks);
+    const ty = TYPES.map(() => 0); mine.filter(o => o.d >= a && o.d <= b).forEach(o => ty[o.ty]++);
+    const tsum = ty.reduce((q, r) => q + r, 0) || 1, tmax = Math.max(1, ...ty);
+    const sites = SITES.filter(z => z.s === x).map(z => ({ n: z.n, c: mine.filter(o => o.site === z.id && o.d >= a && o.d <= b).length + " sur la période", pick: () => this.setState({ sel: { k: "site", id: z.id } }) }));
+    return {
+      isSector: true, sheetKicker: "Secteur", sheetTitle: "Secteur " + x,
+      sc: {
+        team: "Pré-collecte : " + TEAMS[teamOf(x)][0],
+        stats: [
+          { v: fmt(n), l: "signalements sur la période", c: "#1d2b20" },
+          { v: p ? (v >= 0 ? "+" : "−") + Math.abs(v) + " %" : "—", l: "par rapport à la période précédente", c: !p || Math.abs(v) < 5 ? "#1d2b20" : v > 0 ? "#a14a26" : "#2f5a3c" },
+          { v: fmt(open), l: "encore ouverts", c: open ? "#7d6216" : "#1d2b20" }
+        ],
+        pts: weeks.map((w, i) => (i / 11 * 300).toFixed(1) + "," + (60 - w / wm * 54).toFixed(1)).join(" "), from: dShort(LAST - 83),
+        types: ty.map((c, i) => ({ l: TYPES[i], c })).sort((q, r) => r.c - q.c).slice(0, 3).map(t => ({ l: t.l, p: Math.round(t.c / tsum * 100) + " %", w: (t.c / tmax * 100).toFixed(1) + "%" })),
+        hasSites: sites.length > 0, sites
+      }
+    };
+  }
+  siteVals(id, all, a, b, rangeLabel) {
+    const z = SITES[id], here = all.filter(o => o.site === id), inP = here.filter(o => o.d >= a && o.d <= b);
+    const list = (inP.length ? inP : here).slice(0, 8).map(o => ({ c: o.c, t: TYPES[o.ty], d: dLong(o.d) + " · " + hm(o.h), st: o.st, bg: STC[o.st][0], fg: STC[o.st][1], pick: () => this.setState({ sel: { k: "report", id: o.c } }) }));
+    const first = inP.length ? inP[inP.length - 1].d : null;
+    return {
+      isSite: true, sheetKicker: "Dépôt récurrent", sheetTitle: z.n,
+      st: {
+        sub: "Secteur " + z.s + " · " + TEAMS[teamOf(z.s)][0],
+        stats: [
+          { v: fmt(inP.length), l: "signalements, " + rangeLabel },
+          { v: first != null ? dShort(first) : "—", l: "premier sur la période" },
+          { v: fmt(here.length), l: "sur 90 jours" }
+        ],
+        list
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

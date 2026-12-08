@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FasoPlast · Mini-carte</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<style>
+html,body,#m{margin:0;height:100%;background:#eef1e6}
+.leaflet-tile-pane{filter:grayscale(.9) sepia(.12) contrast(.92) brightness(1.04)}
+.leaflet-container{font-family:'Hanken Grotesk',system-ui,sans-serif;background:#eef1e6}
+.leaflet-popup-content{margin:10px 12px;font-size:12px;line-height:1.45;color:#1d2b20}
+.leaflet-popup-content b{font-weight:600}
+.leaflet-control-attribution{font-size:10px}
+</style>
+</head>
+<body>
+<div id="m"></div>
+<script>
+const map = L.map('m', { scrollWheelZoom: false }).setView([11.178, -4.296], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
+const zonesL = L.layerGroup().addTo(map), ptsL = L.layerGroup().addTo(map);
+const C = { high: '#b85a32', mid: '#c08a1e', low: '#2f5a3c' };
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || d.fp !== 'points') return;
+  zonesL.clearLayers(); ptsL.clearLayers();
+  (d.zones || []).forEach(z => L.circle([z.lat, z.lng], { radius: z.r, stroke: false, fillColor: '#b85a32', fillOpacity: 0.12, interactive: false }).addTo(zonesL));
+  const ll = [];
+  d.points.forEach(p => {
+    const m = p.k === 'bin'
+      ? L.circleMarker([p.lat, p.lng], { radius: 6, color: '#1d2b20', weight: 2, fillColor: '#fbfcf7', fillOpacity: 1 })
+      : L.circleMarker([p.lat, p.lng], { radius: p.k === 'high' ? 9 : 7, color: '#fff', weight: 2, fillColor: C[p.k], fillOpacity: 0.95 });
+    m.bindPopup('<b>' + p.t + '</b><br>' + p.s).addTo(ptsL);
+    ll.push([p.lat, p.lng]);
+  });
+  if (d.single) map.setView(d.center, 15);
+  else if (ll.length) map.fitBounds(ll, { padding: [28, 28], maxZoom: 15 });
+  else map.setView(d.center || [11.178, -4.296], 13);
+});
+parent.postMessage({ fp: 'map-ready' }, '*');
+</script>
+</body>
+</html>
